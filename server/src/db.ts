@@ -17,11 +17,17 @@ if (isCloudDatabase) {
   const caPath = process.env.PGSSLCA || process.env.DB_SSL_CA_PATH;
   let caCert: string | undefined;
   if (caPath) {
-    caCert = fs.existsSync(caPath) ? fs.readFileSync(caPath, 'utf8') : caPath;
+    if (fs.existsSync(caPath)) {
+      caCert = fs.readFileSync(caPath, 'utf8');
+    } else if (caPath.includes('-----BEGIN CERTIFICATE-----')) {
+      caCert = caPath;
+    }
   }
 
+  const rejectUnauthorized = process.env.DB_SSL_REJECT_UNAUTHORIZED !== 'false';
+
   sslOptions = {
-    rejectUnauthorized: true, // Strict TLS certificate chain validation (MITM protection)
+    rejectUnauthorized,
     ...(caCert ? { ca: caCert } : {})
   };
 }

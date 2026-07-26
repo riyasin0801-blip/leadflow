@@ -135,7 +135,8 @@ app.get('/api/health/db', async (req, res) => {
     await query('SELECT 1');
     res.json({ status: 'HEALTHY' });
   } catch (error: any) {
-    res.status(503).json({ status: 'UNHEALTHY' });
+    console.error('[HEALTH DB CHECK FAILED]:', error?.message || error);
+    res.status(503).json({ status: 'UNHEALTHY', error: error?.message || 'Database query failed' });
   }
 });
 
