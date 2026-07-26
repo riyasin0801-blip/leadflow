@@ -1,0 +1,94 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+  .backdrop-blur-glass {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background-color: #FAFAF7; /* softLinen */
+  color: #0C0F17; /* midnightOnyx */
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Cormorant Garamond', serif;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #FAFAF7;
+}
+::-webkit-scrollbar-thumb {
+  background: #E2E8F0;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #cbd5e1;
+}
+
+/* Animation classes */
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 15px rgba(26, 59, 138, 0.3);
+    border-color: rgba(26, 59, 138, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(26, 59, 138, 0.7);
+    border-color: rgba(26, 59, 138, 0.9);
+  }
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 2s infinite ease-in-out;
+}
+
+@keyframes pulseBorder {
+  0%, 100% {
+    border-color: rgba(15, 81, 50, 0.3);
+  }
+  50% {
+    border-color: rgba(15, 81, 50, 1);
+  }
+}
+
+.animate-pulse-border {
+  animation: pulseBorder 1.5s infinite ease-in-out;
+}
+
+/* Diagonal Watermark Container styles */
+.watermark-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9999;
+  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  align-content: space-around;
+  opacity: 0.04;
+}
+
+.watermark-text {
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: #0C0F17;
+  transform: rotate(-35deg);
+  white-space: nowrap;
+  user-select: none;
+  padding: 40px;
+}
