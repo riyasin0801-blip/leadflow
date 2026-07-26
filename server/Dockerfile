@@ -20,6 +20,9 @@ FROM node:20-alpine AS runner
 
 WORKDIR /app
 
+# Install postgresql-client so pg_dump and pg_restore are available for backups
+RUN apk add --no-cache postgresql-client
+
 ENV NODE_ENV=production
 
 # Copy dependency manifests and install production dependencies only

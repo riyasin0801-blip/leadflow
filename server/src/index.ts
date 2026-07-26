@@ -1199,8 +1199,8 @@ app.post('/api/audit-logs', authenticateToken, async (req: any, res) => {
 });
 
 // Start listening
-app.listen(PORT, () => {
-  console.log(`Server is running securely on http://localhost:${PORT}`);
+app.listen(Number(PORT), '0.0.0.0', () => {
+  console.log(`Server is running securely on port ${PORT} bound to 0.0.0.0`);
   
   // Start cloud backup and recovery test daemon
   try {
