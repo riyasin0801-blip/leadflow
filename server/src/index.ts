@@ -263,32 +263,38 @@ app.post('/api/auth/register', async (req, res) => {
     const passwordHash = bcrypt.hashSync(password, 10);
 
     // 1. Create Tenant
+    const adminEmail = `${employee_id.toLowerCase()}@${tenantId}.com`;
     await queryAuth(
-      `INSERT INTO tenants (id, name, subscription_tier, region, created_at, status)
-       VALUES ($1, $2, 'Starter', 'IN', NOW(), 'active')`,
-      [tenantId, org_name]
+      `INSERT INTO tenants (id, name, admin_email, status, currency, region, office_lat, office_lng, vertical, subscription_tier, billing_status)
+       VALUES ($1, $2, $3, 'active', '₹', 'IN', 19.0760, 72.8777, 'Education', 'Starter', 'active')`,
+      [tenantId, org_name, adminEmail]
     );
+
+    const ceoRoleId = `role-ceo-${tenantId}`;
+    const adminRoleId = `role-admin-${tenantId}`;
+    const cmoRoleId = `role-cmo-${tenantId}`;
+    const execRoleId = `role-exec-${tenantId}`;
 
     // 2. Insert Default Roles for Tenant
     await queryAuth(
       `INSERT INTO tenant_roles (id, tenant_id, name, tier) VALUES
-       ('role-ceo', $1, 'CEO / Founder', 1),
-       ('role-admin', $1, 'System Administrator', 2),
-       ('role-cmo', $1, 'Chief Marketing Officer', 3),
-       ('role-exec', $1, 'Sales Executive', 8)`,
-      [tenantId]
+       ($1, $5, 'CEO / Founder', 1),
+       ($2, $5, 'System Administrator', 2),
+       ($3, $5, 'Chief Marketing Officer', 3),
+       ($4, $5, 'Sales Executive', 8)`,
+      [ceoRoleId, adminRoleId, cmoRoleId, execRoleId, tenantId]
     );
 
     // 3. Create Admin User for the Tenant
     await queryAuth(
-      `INSERT INTO users (id, tenant_id, full_name, employee_id, role, password_hash, is_deleted)
-       VALUES ($1, $2, $3, $4, 'role-ceo', $5, false)`,
-      [userId, tenantId, full_name, employee_id, passwordHash]
+      `INSERT INTO users (id, tenant_id, full_name, employee_id, role, password_hash, dob, doj, anniversary, is_deleted)
+       VALUES ($1, $2, $3, $4, $5, $6, '1995-01-01', CURRENT_DATE, '1995-01-01', false)`,
+      [userId, tenantId, full_name, employee_id, ceoRoleId, passwordHash]
     );
 
     // Generate JWTs
     const accessToken = jwt.sign(
-      { userId, tenantId, role: 'role-ceo' },
+      { userId, tenantId, role: ceoRoleId },
       JWT_ACCESS_SECRET,
       { expiresIn: '15m' }
     );
@@ -308,7 +314,7 @@ app.post('/api/auth/register', async (req, res) => {
 
     res.status(201).json({
       accessToken,
-      user: { id: userId, tenant_id: tenantId, full_name, role: 'role-ceo' }
+      user: { id: userId, tenant_id: tenantId, full_name, role: ceoRoleId }
     });
   } catch (error: any) {
     console.error('Registration Error:', error);
