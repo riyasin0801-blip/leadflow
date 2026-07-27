@@ -494,11 +494,16 @@ app.post('/api/auth/reset-password', async (req, res) => {
   }
 });
 
-// 1. GET /api/tenants (Super Admin console view)
-app.get('/api/tenants', authenticateToken, requireSuperAdmin, async (req, res) => {
+// 1. GET /api/tenants (Tenant view or Super Admin list)
+app.get('/api/tenants', authenticateToken, async (req: any, res) => {
   try {
-    const result = await query('SELECT * FROM tenants ORDER BY name ASC');
-    res.json(result.rows);
+    if (req.user.role === 'Super Admin') {
+      const result = await query('SELECT * FROM tenants ORDER BY name ASC');
+      return res.json(result.rows);
+    } else {
+      const result = await queryWithTenant(req.user.tenantId, 'SELECT * FROM tenants WHERE id = $1', [req.user.tenantId]);
+      return res.json(result.rows);
+    }
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }

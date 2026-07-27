@@ -356,23 +356,23 @@ export const refreshCache = async (tenantId: string, userId: string) => {
 };
 
 class APIStore {
-  getTenants(): Tenant[] { return tenantsCache; }
-  setTenants(tenants: Tenant[]): void { tenantsCache = tenants; }
+  getTenants(): Tenant[] { return Array.isArray(tenantsCache) ? tenantsCache : []; }
+  setTenants(tenants: Tenant[]): void { tenantsCache = Array.isArray(tenants) ? tenants : []; }
 
-  getUsers(): UserProfile[] { return usersCache; }
-  setUsers(users: UserProfile[]): void { usersCache = users; }
+  getUsers(): UserProfile[] { return Array.isArray(usersCache) ? usersCache : []; }
+  setUsers(users: UserProfile[]): void { usersCache = Array.isArray(users) ? users : []; }
 
-  getLeads(): Lead[] { return leadsCache; }
-  setLeads(leads: Lead[]): void { leadsCache = leads; }
+  getLeads(): Lead[] { return Array.isArray(leadsCache) ? leadsCache : []; }
+  setLeads(leads: Lead[]): void { leadsCache = Array.isArray(leads) ? leads : []; }
 
-  getCallLogs(): CallLog[] { return callLogsCache; }
-  setCallLogs(logs: CallLog[]): void { callLogsCache = logs; }
+  getCallLogs(): CallLog[] { return Array.isArray(callLogsCache) ? callLogsCache : []; }
+  setCallLogs(logs: CallLog[]): void { callLogsCache = Array.isArray(logs) ? logs : []; }
   
-  getAuditLogs(): AuditEntry[] { return auditLogsCache; }
-  setAuditLogs(logs: AuditEntry[]): void { auditLogsCache = logs; }
+  getAuditLogs(): AuditEntry[] { return Array.isArray(auditLogsCache) ? auditLogsCache : []; }
+  setAuditLogs(logs: AuditEntry[]): void { auditLogsCache = Array.isArray(logs) ? logs : []; }
   
-  getKnowledge(): VerticalKnowledge[] { return knowledgeCache; }
-  setKnowledge(k: VerticalKnowledge[]): void { knowledgeCache = k; }
+  getKnowledge(): VerticalKnowledge[] { return Array.isArray(knowledgeCache) ? knowledgeCache : []; }
+  setKnowledge(k: VerticalKnowledge[]): void { knowledgeCache = Array.isArray(k) ? k : []; }
 
   getTimeOffset(): number { return 0; }
   setTimeOffset(_offset: number): void {}
