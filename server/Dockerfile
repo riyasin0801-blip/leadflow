@@ -14,6 +14,7 @@ COPY . .
 
 # Build TypeScript to Javascript (dist/)
 RUN npx tsc
+RUN echo '{"type": "commonjs"}' > ./dist/package.json
 
 # Production stage
 FROM node:20-alpine AS runner

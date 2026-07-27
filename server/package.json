@@ -1,6 +1,7 @@
 {
   "name": "leadflow-server",
   "version": "1.0.0",
+  "type": "commonjs",
   "description": "Backend API server for LeadFlow CRM",
   "main": "dist/index.js",
   "scripts": {
