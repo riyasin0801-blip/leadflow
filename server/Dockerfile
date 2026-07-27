@@ -6,6 +6,9 @@ WORKDIR /app
 # Copy dependency manifests
 COPY package*.json ./
 
+# Force CommonJS — the root package.json may have "type":"module" from Vite/React
+RUN sed -i 's/"type": "module"/"type": "commonjs"/' package.json || true
+
 # Install dependencies
 RUN npm ci
 
@@ -14,7 +17,6 @@ COPY . .
 
 # Build TypeScript to Javascript (dist/)
 RUN npx tsc
-RUN echo '{"type": "commonjs"}' > ./dist/package.json
 
 # Production stage
 FROM node:20-alpine AS runner
@@ -28,6 +30,10 @@ ENV NODE_ENV=production
 
 # Copy dependency manifests and install production dependencies only
 COPY package*.json ./
+
+# Force CommonJS — prevents "exports is not defined in ES module scope" crash
+RUN sed -i 's/"type": "module"/"type": "commonjs"/' package.json || true
+
 RUN npm ci --only=production
 
 # Copy built dist files and schema/cert assets from builder
