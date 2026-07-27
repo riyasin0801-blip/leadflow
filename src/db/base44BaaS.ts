@@ -1,5 +1,6 @@
 // Lead Flow CRM Client API & BaaS Connector (v4.0)
 // Configured to connect directly to the Express + PostgreSQL backend.
+import { API_BASE_URL } from '../config';
 
 export interface SubscriptionTier {
   id: 'Starter' | 'Growth' | 'Enterprise';
@@ -290,7 +291,7 @@ export const getAccessToken = (): string | null => _accessToken;
 // and returns a new access token. Returns true if refresh succeeded.
 export const silentRefresh = async (): Promise<boolean> => {
   try {
-    const res = await fetch('http://localhost:5001/api/auth/refresh', {
+    const res = await fetch(`${API_BASE_URL}/api/auth/refresh`, {
       method: 'POST',
       credentials: 'include', // sends HTTP-only refresh cookie
     });
@@ -332,22 +333,22 @@ const authenticatedFetch = async (url: string, options: any = {}): Promise<Respo
 
 export const refreshCache = async (tenantId: string, userId: string) => {
   try {
-    const tRes = await authenticatedFetch('http://localhost:5001/api/tenants');
+    const tRes = await authenticatedFetch(`${API_BASE_URL}/api/tenants`);
     tenantsCache = await tRes.json();
     
-    const uRes = await authenticatedFetch(`http://localhost:5001/api/users?tenant_id=${tenantId}`);
+    const uRes = await authenticatedFetch(`${API_BASE_URL}/api/users?tenant_id=${tenantId}`);
     usersCache = await uRes.json();
     
-    const lRes = await authenticatedFetch(`http://localhost:5001/api/leads?tenant_id=${tenantId}&user_id=${userId}`);
+    const lRes = await authenticatedFetch(`${API_BASE_URL}/api/leads?tenant_id=${tenantId}&user_id=${userId}`);
     leadsCache = await lRes.json();
 
-    const callRes = await authenticatedFetch(`http://localhost:5001/api/call-logs?tenant_id=${tenantId}`);
+    const callRes = await authenticatedFetch(`${API_BASE_URL}/api/call-logs?tenant_id=${tenantId}`);
     callLogsCache = await callRes.json();
     
-    const auditRes = await authenticatedFetch(`http://localhost:5001/api/audit-logs?tenant_id=${tenantId}`);
+    const auditRes = await authenticatedFetch(`${API_BASE_URL}/api/audit-logs?tenant_id=${tenantId}`);
     auditLogsCache = await auditRes.json();
 
-    const kRes = await authenticatedFetch(`http://localhost:5001/api/knowledge`);
+    const kRes = await authenticatedFetch(`${API_BASE_URL}/api/knowledge`);
     knowledgeCache = await kRes.json();
   } catch (e) {
     console.error('Failed to sync backend server caches:', e);
@@ -377,7 +378,7 @@ class APIStore {
   setTimeOffset(_offset: number): void {}
 
   reset(): void {
-    authenticatedFetch('http://localhost:5001/api/reset', { method: 'POST' }).then(() => {
+    authenticatedFetch(`${API_BASE_URL}/api/reset`, { method: 'POST' }).then(() => {
       window.location.reload();
     });
   }
@@ -436,7 +437,7 @@ export const logAudit = (
   action: string,
   details: string
 ): void => {
-  authenticatedFetch('http://localhost:5001/api/audit-logs', {
+  authenticatedFetch(`${API_BASE_URL}/api/audit-logs`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ tenant_id: tenantId, user_id: userId, user_name: userName, lead_id: leadId, lead_name: leadName, action, details })
@@ -448,7 +449,7 @@ export const requestLeadClaim = (
   user: UserProfile,
   leadId: string
 ): { success: boolean; requiresApproval: boolean; message: string } => {
-  authenticatedFetch('http://localhost:5001/api/leads/' + leadId + '/claim', {
+  authenticatedFetch(`${API_BASE_URL}/api/leads/` + leadId + '/claim', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ tenant_id: tenantId, user_id: user.id })
@@ -461,7 +462,7 @@ export const approveLeadClaim = (
   manager: UserProfile,
   leadId: string
 ): { success: boolean; isFullyApproved: boolean; nextApproverName: string | null } => {
-  authenticatedFetch('http://localhost:5001/api/leads/' + leadId + '/approve', {
+  authenticatedFetch(`${API_BASE_URL}/api/leads/` + leadId + '/approve', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ tenant_id: tenantId, user_id: manager.id })
@@ -474,7 +475,7 @@ export const rejectLeadClaim = (
   _manager: UserProfile,
   leadId: string
 ): void => {
-  authenticatedFetch('http://localhost:5001/api/leads/' + leadId + '/reject', {
+  authenticatedFetch(`${API_BASE_URL}/api/leads/` + leadId + '/reject', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ tenant_id: tenantId })
@@ -578,7 +579,7 @@ export const trackLeadDetailAccess = (_userId: string): SecurityState => {
 };
 
 export const injectWebhookLead = async (tenantId: string, source: string, priority: string, vertical: string) => {
-  const res = await authenticatedFetch('http://localhost:5001/api/leads', {
+  const res = await authenticatedFetch(`${API_BASE_URL}/api/leads`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ tenant_id: tenantId, source, priority, vertical })
@@ -668,7 +669,7 @@ export const reassignLeadAsync = async (
   leadId: string,
   newOwnerId: string
 ) => {
-  const res = await authenticatedFetch(`http://localhost:5001/api/leads/${leadId}`, {
+  const res = await authenticatedFetch(`${API_BASE_URL}/api/leads/${leadId}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ tenant_id: tenantId, owner_id: newOwnerId })
@@ -677,21 +678,21 @@ export const reassignLeadAsync = async (
 };
 
 export const offboardTenantAsync = async (tenantId: string) => {
-  const res = await authenticatedFetch(`http://localhost:5001/api/tenants/${tenantId}/offboard`, {
+  const res = await authenticatedFetch(`${API_BASE_URL}/api/tenants/${tenantId}/offboard`, {
     method: 'POST'
   });
   return res.json();
 };
 
 export const cancelOffboardTenantAsync = async (tenantId: string) => {
-  const res = await authenticatedFetch(`http://localhost:5001/api/tenants/${tenantId}/cancel-offboard`, {
+  const res = await authenticatedFetch(`${API_BASE_URL}/api/tenants/${tenantId}/cancel-offboard`, {
     method: 'POST'
   });
   return res.json();
 };
 
 export const exportCompliancePackageAsync = async (tenantId: string) => {
-  const res = await authenticatedFetch(`http://localhost:5001/api/tenants/${tenantId}/export-compliance`, {
+  const res = await authenticatedFetch(`${API_BASE_URL}/api/tenants/${tenantId}/export-compliance`, {
     method: 'POST'
   });
   return res.json();

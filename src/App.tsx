@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { API_BASE_URL } from './config';
 import { db, type UserProfile, type Lead, type Tenant, logAudit, refreshCache, isFollowupOverdue, calculateEngagementScore, setAccessToken, silentRefresh } from './db/base44BaaS';
 import { Sidebar } from './components/Sidebar';
 import { Watermark } from './components/Watermark';
@@ -218,7 +219,7 @@ function App() {
     localStorage.removeItem('currentUser');
     setCurrentUser(null);
     // Clear HTTP-only refresh cookie via server endpoint
-    fetch('http://localhost:5001/api/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => {});
+    fetch(`${API_BASE_URL}/api/auth/logout`, { method: 'POST', credentials: 'include' }).catch(() => {});
   };
 
   // CHECK DEV SANDBOX ROUTE - Strictly disabled in production builds

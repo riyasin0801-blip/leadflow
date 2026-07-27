@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ShieldAlert, LogIn, KeyRound, Loader2 } from 'lucide-react';
+import { API_BASE_URL } from '../config';
 
 interface LoginProps {
   onLoginSuccess: (accessToken: string, user: { id: string; tenant_id: string; full_name: string; role: string }) => void;
@@ -19,7 +20,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
     setLoading(true);
 
     try {
-      const response = await fetch('http://localhost:5001/api/auth/login', {
+      const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include', // Required to receive and store the HTTP-only refresh cookie

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { API_BASE_URL } from '../config';
 import { 
   type UserProfile, 
   type OrgNode, 
@@ -724,7 +725,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 onClick={async () => {
                   const res = await exportCompliancePackageAsync(currentUser.tenant_id);
                   if (res.downloadUrl) {
-                    window.open(`http://localhost:5001${res.downloadUrl}`, '_blank');
+                    window.open(`${API_BASE_URL}${res.downloadUrl}`, '_blank');
                   } else {
                     alert(res.error || 'Export failed');
                   }

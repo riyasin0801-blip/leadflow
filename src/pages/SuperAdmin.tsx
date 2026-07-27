@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { API_BASE_URL } from '../config';
 import { db, type Tenant, SUBSCRIPTION_TIERS, logAudit, offboardTenantAsync, cancelOffboardTenantAsync, exportCompliancePackageAsync } from '../db/base44BaaS';
 import { Building, ShieldCheck, AlertTriangle, RefreshCcw, Activity, Download, Undo2, Trash2 } from 'lucide-react';
 
@@ -31,7 +32,7 @@ export const SuperAdmin: React.FC = () => {
   const handleExportCompliance = async (tenantId: string) => {
     const res = await exportCompliancePackageAsync(tenantId);
     if (res.downloadUrl) {
-      window.open(`http://localhost:5001${res.downloadUrl}`, '_blank');
+      window.open(`${API_BASE_URL}${res.downloadUrl}`, '_blank');
     } else {
       alert(res.error || 'Export failed');
     }
