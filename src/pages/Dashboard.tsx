@@ -49,7 +49,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   // Determine user role tier
   const tenant = db.getTenants().find(t => t.id === currentUser.tenant_id);
   const roleObj = tenant?.roles?.find(r => r.id === currentUser.role);
-  const tier = roleObj !== undefined ? roleObj.tier : (currentUser.role === 'role-founder' ? 0 : 8);
+  const tier = roleObj !== undefined ? roleObj.tier : (currentUser.role.includes('ceo') || currentUser.role.includes('founder') ? 1 : (currentUser.role.includes('admin') ? 2 : 1));
 
   // FX normalization calculations
   const convertRawRevenue = (inrAmount: number) => {
