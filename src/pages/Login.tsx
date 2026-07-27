@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ShieldAlert, LogIn, KeyRound, Loader2 } from 'lucide-react';
+import { ShieldAlert, LogIn, KeyRound, Loader2, UserPlus } from 'lucide-react';
 import { API_BASE_URL } from '../config';
 
 interface LoginProps {
@@ -7,6 +7,9 @@ interface LoginProps {
 }
 
 export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
+  const [mode, setMode] = useState<'login' | 'signup'>('login');
+  const [orgName, setOrgName] = useState('');
+  const [fullName, setFullName] = useState('');
   const [employeeId, setEmployeeId] = useState('');
   const [password, setPassword] = useState('');
   const [totpToken, setTotpToken] = useState('');
@@ -20,15 +23,16 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
     setLoading(true);
 
     try {
-      const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+      const endpoint = mode === 'signup' ? `${API_BASE_URL}/api/auth/register` : `${API_BASE_URL}/api/auth/login`;
+      const bodyPayload = mode === 'signup'
+        ? { org_name: orgName, full_name: fullName, employee_id: employeeId, password }
+        : { employee_id: employeeId, password, totp_token: mfaRequired ? totpToken : undefined };
+
+      const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        credentials: 'include', // Required to receive and store the HTTP-only refresh cookie
-        body: JSON.stringify({
-          employee_id: employeeId,
-          password,
-          totp_token: mfaRequired ? totpToken : undefined,
-        }),
+        credentials: 'include',
+        body: JSON.stringify(bodyPayload),
       });
 
       const data = await response.json();
@@ -44,7 +48,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
         onLoginSuccess(data.accessToken, data.user);
       }
     } catch (err: any) {
-      setError(err.message);
+      setError(err.message || 'Connection failed. Please check network or deployment.');
       setLoading(false);
     }
   };
@@ -61,9 +65,37 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
             LF
           </div>
           <div>
-            <h1 className="text-2xl font-serif font-bold text-softLinen tracking-wide">Welcome to LeadFlow</h1>
-            <p className="text-xs text-steelGray">Enter your details to access your secure CRM workspace</p>
+            <h1 className="text-2xl font-serif font-bold text-softLinen tracking-wide">
+              {mode === 'login' ? 'Welcome to LeadFlow' : 'Create Organization Workspace'}
+            </h1>
+            <p className="text-xs text-steelGray">
+              {mode === 'login'
+                ? 'Enter your details to access your secure CRM workspace'
+                : 'Set up your company CRM workspace and admin account'}
+            </p>
           </div>
+        </div>
+
+        {/* Tab Toggle: Sign In vs Sign Up */}
+        <div className="grid grid-cols-2 p-1 bg-black/40 border border-platinumSilver/10 rounded-xl text-xs font-semibold">
+          <button
+            type="button"
+            onClick={() => { setMode('login'); setError(null); }}
+            className={`py-2 rounded-lg transition-all text-center ${
+              mode === 'login' ? 'bg-deepEmerald text-white shadow-md' : 'text-steelGray hover:text-white'
+            }`}
+          >
+            Sign In
+          </button>
+          <button
+            type="button"
+            onClick={() => { setMode('signup'); setError(null); }}
+            className={`py-2 rounded-lg transition-all text-center ${
+              mode === 'signup' ? 'bg-deepEmerald text-white shadow-md' : 'text-steelGray hover:text-white'
+            }`}
+          >
+            Sign Up (New Org)
+          </button>
         </div>
 
         {error && (
@@ -73,7 +105,43 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-5">
+          {mode === 'signup' && (
+            <>
+              <div className="space-y-2">
+                <label className="text-[10px] font-mono font-semibold uppercase tracking-widest text-steelGray block">
+                  Company / Organization Name
+                </label>
+                <div className="relative">
+                  <input
+                    type="text"
+                    required
+                    value={orgName}
+                    onChange={(e) => setOrgName(e.target.value)}
+                    placeholder="e.g. Acme Corp"
+                    className="w-full bg-black/30 border border-platinumSilver/10 focus:border-deepEmerald focus:ring-1 focus:ring-deepEmerald outline-none rounded-xl py-3.5 px-4 text-sm text-softLinen placeholder:text-steelGray/50 transition-all"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-[10px] font-mono font-semibold uppercase tracking-widest text-steelGray block">
+                  Full Name (Admin)
+                </label>
+                <div className="relative">
+                  <input
+                    type="text"
+                    required
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="e.g. Rahul Sharma"
+                    className="w-full bg-black/30 border border-platinumSilver/10 focus:border-deepEmerald focus:ring-1 focus:ring-deepEmerald outline-none rounded-xl py-3.5 px-4 text-sm text-softLinen placeholder:text-steelGray/50 transition-all"
+                  />
+                </div>
+              </div>
+            </>
+          )}
+
           {!mfaRequired ? (
             <>
               <div className="space-y-2">
@@ -84,7 +152,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                     required
                     value={employeeId}
                     onChange={(e) => setEmployeeId(e.target.value)}
-                    placeholder="e.g. EMP-006"
+                    placeholder="e.g. EMP-001"
                     className="w-full bg-black/30 border border-platinumSilver/10 focus:border-deepEmerald focus:ring-1 focus:ring-deepEmerald outline-none rounded-xl py-3.5 px-4 text-sm text-softLinen placeholder:text-steelGray/50 transition-all"
                   />
                 </div>
@@ -136,6 +204,11 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
           >
             {loading ? (
               <Loader2 className="w-4 h-4 animate-spin" />
+            ) : mode === 'signup' ? (
+              <>
+                <span>Register Workspace & Sign In</span>
+                <UserPlus className="w-4 h-4" />
+              </>
             ) : (
               <>
                 <span>{mfaRequired ? 'Verify & Authenticate' : 'Sign In'}</span>

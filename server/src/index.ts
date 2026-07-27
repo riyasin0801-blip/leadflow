@@ -244,6 +244,78 @@ app.post('/api/auth/login', async (req, res) => {
   }
 });
 
+// 1b. POST /api/auth/register (New Organization / User Self-Service Registration)
+app.post('/api/auth/register', async (req, res) => {
+  const { org_name, full_name, employee_id, password } = req.body;
+  if (!org_name || !full_name || !employee_id || !password) {
+    return res.status(400).json({ error: 'All fields (Organization Name, Full Name, Employee ID, Password) are required' });
+  }
+
+  try {
+    // Check if employee_id already exists
+    const existingUser = await queryAuth('SELECT id FROM users WHERE employee_id = $1', [employee_id]);
+    if (existingUser.rows.length > 0) {
+      return res.status(409).json({ error: `Employee ID "${employee_id}" is already registered.` });
+    }
+
+    const tenantId = `tenant-${Date.now()}`;
+    const userId = `user-${Date.now()}`;
+    const passwordHash = bcrypt.hashSync(password, 10);
+
+    // 1. Create Tenant
+    await queryAuth(
+      `INSERT INTO tenants (id, name, subscription_tier, region, created_at, status)
+       VALUES ($1, $2, 'Starter', 'IN', NOW(), 'active')`,
+      [tenantId, org_name]
+    );
+
+    // 2. Insert Default Roles for Tenant
+    await queryAuth(
+      `INSERT INTO tenant_roles (id, tenant_id, name, tier) VALUES
+       ('role-ceo', $1, 'CEO / Founder', 1),
+       ('role-admin', $1, 'System Administrator', 2),
+       ('role-cmo', $1, 'Chief Marketing Officer', 3),
+       ('role-exec', $1, 'Sales Executive', 8)`,
+      [tenantId]
+    );
+
+    // 3. Create Admin User for the Tenant
+    await queryAuth(
+      `INSERT INTO users (id, tenant_id, full_name, employee_id, role, password_hash, is_deleted)
+       VALUES ($1, $2, $3, $4, 'role-ceo', $5, false)`,
+      [userId, tenantId, full_name, employee_id, passwordHash]
+    );
+
+    // Generate JWTs
+    const accessToken = jwt.sign(
+      { userId, tenantId, role: 'role-ceo' },
+      JWT_ACCESS_SECRET,
+      { expiresIn: '15m' }
+    );
+    const refreshToken = jwt.sign(
+      { userId, tenantId },
+      JWT_REFRESH_SECRET,
+      { expiresIn: '7d' }
+    );
+
+    // Set HTTP-only Cookie
+    res.cookie('refreshToken', refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      maxAge: 7 * 24 * 60 * 60 * 1000
+    });
+
+    res.status(201).json({
+      accessToken,
+      user: { id: userId, tenant_id: tenantId, full_name, role: 'role-ceo' }
+    });
+  } catch (error: any) {
+    console.error('Registration Error:', error);
+    res.status(500).json({ error: error.message || 'Registration failed' });
+  }
+});
+
 // 2. POST /api/auth/mfa/setup
 app.post('/api/auth/mfa/setup', authenticateToken, async (req: any, res) => {
   const { user_id } = req.body;
