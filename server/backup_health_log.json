@@ -1,20 +1,5 @@
 [
   {
-    "timestamp": "2026-07-22T08:15:12.324Z",
-    "backupSuccess": false,
-    "error": "Region not accepted: region=\"your_region\" is not a valid hostname component."
-  },
-  {
-    "timestamp": "2026-07-22T08:18:43.115Z",
-    "backupSuccess": false,
-    "error": "Region not accepted: region=\"your_region\" is not a valid hostname component."
-  },
-  {
-    "timestamp": "2026-07-22T08:20:54.669Z",
-    "backupSuccess": false,
-    "error": "Region not accepted: region=\"your_region\" is not a valid hostname component."
-  },
-  {
     "timestamp": "2026-07-22T08:24:18.844Z",
     "backupSuccess": false,
     "error": "Region not accepted: region=\"your_region\" is not a valid hostname component."
@@ -148,5 +133,20 @@
     "timestamp": "2026-07-26T09:11:30.126Z",
     "backupSuccess": false,
     "error": "Command failed: pg_dump -d \"postgresql://postgres.lqwhsfeknfgnkkcwbted:hjvt7ZfbZFwLnjwM@aws-0-ap-southeast-2.pooler.supabase.com:5432/postgres\" -F p -f \"/tmp/leadflow_backups/leadflow_2026-07-26T09-11-30-126Z.sql\"\npg_dump: error: aborting because of server version mismatch\npg_dump: detail: server version: 17.6; pg_dump version: 16.14 (Homebrew)\n"
+  },
+  {
+    "timestamp": "2026-07-26T10:50:36.606Z",
+    "backupSuccess": false,
+    "error": "Command failed: pg_dump -d \"postgresql://postgres.lqwhsfeknfgnkkcwbted:hjvt7ZfbZFwLnjwM@aws-0-ap-southeast-2.pooler.supabase.com:5432/postgres\" -F p -f \"/tmp/leadflow_backups/leadflow_2026-07-26T10-50-36-606Z.sql\"\npg_dump: error: aborting because of server version mismatch\npg_dump: detail: server version: 17.6; pg_dump version: 16.14 (Homebrew)\n"
+  },
+  {
+    "timestamp": "2026-07-26T16:22:27.544Z",
+    "backupSuccess": false,
+    "error": "Command failed: pg_dump -d \"postgresql://postgres.lqwhsfeknfgnkkcwbted:hjvt7ZfbZFwLnjwM@aws-0-ap-southeast-2.pooler.supabase.com:5432/postgres\" -F p -f \"/tmp/leadflow_backups/leadflow_2026-07-26T16-22-27-545Z.sql\"\npg_dump: error: aborting because of server version mismatch\npg_dump: detail: server version: 17.6; pg_dump version: 16.14 (Homebrew)\n"
+  },
+  {
+    "timestamp": "2026-07-27T16:22:41.259Z",
+    "backupSuccess": false,
+    "error": "Command failed: pg_dump -d \"postgresql://postgres.lqwhsfeknfgnkkcwbted:hjvt7ZfbZFwLnjwM@aws-0-ap-southeast-2.pooler.supabase.com:5432/postgres\" -F p -f \"/tmp/leadflow_backups/leadflow_2026-07-27T16-22-41-260Z.sql\"\npg_dump: error: aborting because of server version mismatch\npg_dump: detail: server version: 17.6; pg_dump version: 16.14 (Homebrew)\n"
   }
 ]
