@@ -24,7 +24,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
   currentUser,
   refreshData
 }) => {
-  const [activeSubTab, setActiveSubTab] = useState<'directory' | 'settings'>('directory');
+  const [activeSubTab, setActiveSubTab] = useState<'hierarchy' | 'directory' | 'settings'>('hierarchy');
   const [selectedUser, setSelectedUser] = useState<UserProfile>(currentUser);
   const [orgTree, setOrgTree] = useState<OrgNode | null>(null);
   
@@ -276,6 +276,17 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
         {/* Inner Sub tabs switcher */}
         <div className="flex bg-slate-100 p-1.5 rounded-xl border border-platinumSilver w-max text-xs font-semibold">
           <button
+            onClick={() => setActiveSubTab('hierarchy')}
+            className={`py-2 px-4 rounded-lg transition-all flex items-center space-x-1.5 ${
+              activeSubTab === 'hierarchy' 
+                ? 'bg-white text-midnightOnyx shadow-sm' 
+                : 'text-steelGray hover:text-midnightOnyx'
+            }`}
+          >
+            <Building className="w-3.5 h-3.5" />
+            <span>Org Hierarchy Tree</span>
+          </button>
+          <button
             onClick={() => setActiveSubTab('directory')}
             className={`py-2 px-4 rounded-lg transition-all flex items-center space-x-1.5 ${
               activeSubTab === 'directory' 
@@ -302,7 +313,28 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
         </div>
       </div>
 
-      {activeSubTab === 'directory' ? (
+      {activeSubTab === 'hierarchy' ? (
+        <div className="bg-white rounded-2xl border border-platinumSilver p-8 shadow-sm space-y-6 animate-fade-in">
+          <div>
+            <h3 className="text-xl font-serif font-bold text-midnightOnyx mb-1">
+              Visual Reporting Org Chart Hierarchy Tree
+            </h3>
+            <p className="text-xs text-steelGray">
+              Interactive organization tree. Click nodes to inspect employee details, DOB/DOJ records, and reporting chains.
+            </p>
+          </div>
+
+          <div className="flex-1 flex items-center justify-center p-8 bg-softLinen/50 rounded-2xl border border-platinumSilver/60 min-h-[450px] overflow-auto">
+            {orgTree ? renderOrgNode(orgTree) : (
+              <p className="text-xs text-steelGray italic">Building Org chart tree representation...</p>
+            )}
+          </div>
+          
+          <div className="border-t border-platinumSilver/60 pt-4 text-center text-xs text-steelGray italic font-semibold">
+            Hierarchy compliance is walked recursively. Approvals escalate up to the Business Head and CEO.
+          </div>
+        </div>
+      ) : activeSubTab === 'directory' ? (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start animate-fade-in">
           
           {/* User profile */}

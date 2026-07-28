@@ -488,17 +488,15 @@ export const rejectLeadClaim = (
 };
 
 export const getOrgChartTree = (tenantId: string): OrgNode | null => {
-  const users = usersCache;
-  const tenant = tenantsCache.find(t => t.id === tenantId);
-  if (!tenant) return null;
+  const users = usersCache.filter(u => u.tenant_id === tenantId);
+  if (users.length === 0) return null;
 
-  const ceoRole = tenant.roles.find(r => r.tier === 1);
-  const ceo = ceoRole ? users.find(u => u.role === ceoRole.id) : users[0];
+  const ceo = users.find(u => u.role.includes('ceo') || u.role.includes('founder')) || users[0];
   if (!ceo) return null;
 
   const buildSubtree = (parentId: string): OrgNode[] => {
     return users
-      .filter(u => u.reporting_to_id === parentId)
+      .filter(u => u.reporting_to_id === parentId || (!u.reporting_to_id && parentId === ceo.id && u.id !== ceo.id))
       .map(u => ({
         id: u.id,
         name: u.full_name,
