@@ -204,7 +204,7 @@ export const SuperAdmin: React.FC = () => {
           <div className="divide-y divide-platinumSilver max-h-[450px] overflow-y-auto">
             {tenants.map(t => {
               const activeSeats = db.getUsers().filter(u => u.tenant_id === t.id).length;
-              const limit = SUBSCRIPTION_TIERS[t.subscriptionTier].maxSeats;
+              const limit = (SUBSCRIPTION_TIERS as any)[t.subscriptionTier]?.maxSeats ?? 100;
               return (
                 <div 
                   key={t.id} 
@@ -339,7 +339,7 @@ export const SuperAdmin: React.FC = () => {
               {/* Billing / Payment History */}
               <div className="space-y-2">
                 <span className="text-[10px] font-bold text-midnightOnyx uppercase tracking-wider block">Billing History (Invoices)</span>
-                {selectedTenant.paymentHistory.length > 0 ? (
+                {selectedTenant?.paymentHistory && selectedTenant.paymentHistory.length > 0 ? (
                   <div className="bg-softLinen rounded-xl border border-platinumSilver p-3 space-y-2 max-h-36 overflow-y-auto">
                     {selectedTenant.paymentHistory.map((inv, idx) => (
                       <div key={idx} className="flex justify-between items-center text-xs border-b border-platinumSilver/40 pb-1.5 last:border-b-0 last:pb-0">
