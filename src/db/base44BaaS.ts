@@ -754,3 +754,45 @@ export const updateUserProfileAsync = async (
   return data;
 };
 
+export const onboardNewCompanyAsync = async (payload: {
+  org_name: string;
+  full_name: string;
+  employee_id: string;
+  password?: string;
+  vertical?: 'education' | 'healthcare' | 'real_estate' | 'manufacturing' | 'it';
+  subscriptionTier?: 'Starter' | 'Growth' | 'Enterprise';
+}) => {
+  const res = await fetch(`${API_BASE_URL}/api/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      org_name: payload.org_name,
+      full_name: payload.full_name,
+      employee_id: payload.employee_id,
+      password: payload.password || 'password123'
+    })
+  });
+  const data = await res.json();
+  if (data && data.user) {
+    const currentTenants = db.getTenants();
+    const newTenant: Tenant = {
+      id: data.user.tenant_id,
+      name: payload.org_name,
+      admin_email: payload.employee_id.includes('@') ? payload.employee_id : `${payload.employee_id.toLowerCase()}@organization.com`,
+      vertical: payload.vertical || 'education',
+      subscriptionTier: payload.subscriptionTier || 'Growth',
+      status: 'active',
+      billingStatus: 'paid',
+      paymentHistory: [],
+      customFields: [],
+      roles: [],
+      currency: '₹',
+      region: 'IN',
+      office_lat: 19.0760,
+      office_lng: 72.8777
+    };
+    db.setTenants([newTenant, ...currentTenants]);
+  }
+  return data;
+};
+

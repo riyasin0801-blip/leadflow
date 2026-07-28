@@ -1,11 +1,57 @@
 import React, { useState } from 'react';
 import { API_BASE_URL } from '../config';
-import { db, type Tenant, SUBSCRIPTION_TIERS, logAudit, offboardTenantAsync, cancelOffboardTenantAsync, exportCompliancePackageAsync } from '../db/base44BaaS';
-import { Building, ShieldCheck, AlertTriangle, RefreshCcw, Activity, Download, Undo2, Trash2 } from 'lucide-react';
+import { db, type Tenant, SUBSCRIPTION_TIERS, logAudit, offboardTenantAsync, cancelOffboardTenantAsync, exportCompliancePackageAsync, onboardNewCompanyAsync } from '../db/base44BaaS';
+import { Building, ShieldCheck, AlertTriangle, RefreshCcw, Activity, Download, Undo2, Trash2, Plus, X } from 'lucide-react';
 
 export const SuperAdmin: React.FC = () => {
   const [tenants, setTenants] = useState<Tenant[]>(() => db.getTenants());
   const [selectedTenant, setSelectedTenant] = useState<Tenant | null>(null);
+
+  // Onboard New Company modal states
+  const [showOnboardModal, setShowOnboardModal] = useState<boolean>(false);
+  const [onboardOrgName, setOnboardOrgName] = useState<string>('');
+  const [onboardFullName, setOnboardFullName] = useState<string>('');
+  const [onboardEmail, setOnboardEmail] = useState<string>('');
+  const [onboardPassword, setOnboardPassword] = useState<string>('password123');
+  const [onboardVertical, setOnboardVertical] = useState<'education' | 'healthcare' | 'real_estate' | 'manufacturing' | 'it'>('education');
+  const [onboardTier, setOnboardTier] = useState<'Starter' | 'Growth' | 'Enterprise'>('Growth');
+  const [onboardLoading, setOnboardLoading] = useState<boolean>(false);
+  const [onboardMsg, setOnboardMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const handleOnboardSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setOnboardMsg(null);
+    setOnboardLoading(true);
+
+    try {
+      const res = await onboardNewCompanyAsync({
+        org_name: onboardOrgName,
+        full_name: onboardFullName,
+        employee_id: onboardEmail,
+        password: onboardPassword,
+        vertical: onboardVertical,
+        subscriptionTier: onboardTier
+      });
+
+      if (res.error) {
+        setOnboardMsg({ type: 'error', text: res.error });
+      } else {
+        setOnboardMsg({ type: 'success', text: `Company "${onboardOrgName}" onboarded & workspace provisioned!` });
+        setTenants(db.getTenants());
+        setTimeout(() => {
+          setShowOnboardModal(false);
+          setOnboardOrgName('');
+          setOnboardFullName('');
+          setOnboardEmail('');
+          setOnboardMsg(null);
+        }, 1500);
+      }
+    } catch (err: any) {
+      setOnboardMsg({ type: 'error', text: err.message || 'Onboarding failed.' });
+    } finally {
+      setOnboardLoading(false);
+    }
+  };
 
   const handleOffboard = async (tenantId: string) => {
     if (confirm('Are you sure you want to initiate tenant offboarding? This will block user logins and schedule a 30-day soft-delete grace period.')) {
@@ -107,9 +153,19 @@ export const SuperAdmin: React.FC = () => {
             Platform-wide settings, subscription controls, and tenant isolation directories.
           </p>
         </div>
-        <div className="flex items-center space-x-2 bg-red-50 border border-red-200 px-4 py-2.5 rounded-xl text-red-700 text-xs font-semibold">
-          <Activity className="w-4 h-4 text-red-500 animate-pulse" />
-          <span>RLS Enforced: Platform Owner zero-data visibility active.</span>
+        <div className="flex items-center space-x-3">
+          <button
+            type="button"
+            onClick={() => setShowOnboardModal(true)}
+            className="px-4 py-2.5 bg-deepEmerald hover:bg-emerald-900 text-white rounded-xl text-xs font-bold transition-all shadow flex items-center space-x-1.5 cursor-pointer"
+          >
+            <Plus className="w-4 h-4 text-emerald-300" />
+            <span>🏢 Onboard New Company</span>
+          </button>
+          <div className="flex items-center space-x-2 bg-red-50 border border-red-200 px-4 py-2.5 rounded-xl text-red-700 text-xs font-semibold">
+            <Activity className="w-4 h-4 text-red-500 animate-pulse" />
+            <span>RLS Enforced: Platform Owner zero-data visibility active.</span>
+          </div>
         </div>
       </div>
 
@@ -318,6 +374,127 @@ export const SuperAdmin: React.FC = () => {
           )}
         </div>
       </div>
+
+      {/* Onboard New Company Modal */}
+      {showOnboardModal && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl border border-platinumSilver shadow-2xl max-w-md w-full p-6 space-y-5 animate-fade-in">
+            <div className="flex items-center justify-between border-b border-platinumSilver pb-3">
+              <div className="flex items-center space-x-2">
+                <Building className="w-5 h-5 text-deepEmerald" />
+                <h3 className="text-lg font-serif font-bold text-midnightOnyx">
+                  Onboard New Company Workspace
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowOnboardModal(false)}
+                className="p-1 text-steelGray hover:text-midnightOnyx rounded-lg hover:bg-slate-100 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {onboardMsg && (
+              <div className={`p-3 rounded-xl text-xs font-mono font-bold ${
+                onboardMsg.type === 'success' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-red-50 text-red-800 border border-red-200'
+              }`}>
+                {onboardMsg.text}
+              </div>
+            )}
+
+            <form onSubmit={handleOnboardSubmit} className="space-y-4 text-xs">
+              <div className="space-y-1">
+                <label className="text-[10px] font-bold text-steelGray uppercase tracking-wider block">Company / Organization Name</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Apex Global Education"
+                  value={onboardOrgName}
+                  onChange={(e) => setOnboardOrgName(e.target.value)}
+                  className="w-full bg-slate-50 border border-platinumSilver rounded-lg p-2.5 focus:ring-1 focus:ring-deepEmerald outline-none font-medium"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[10px] font-bold text-steelGray uppercase tracking-wider block">Admin Full Name</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Rajesh Sharma"
+                  value={onboardFullName}
+                  onChange={(e) => setOnboardFullName(e.target.value)}
+                  className="w-full bg-slate-50 border border-platinumSilver rounded-lg p-2.5 focus:ring-1 focus:ring-deepEmerald outline-none font-medium"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[10px] font-bold text-steelGray uppercase tracking-wider block">Admin Email / Employee ID</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. admin@apex.com"
+                  value={onboardEmail}
+                  onChange={(e) => setOnboardEmail(e.target.value)}
+                  className="w-full bg-slate-50 border border-platinumSilver rounded-lg p-2.5 focus:ring-1 focus:ring-deepEmerald outline-none font-medium"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="text-[10px] font-bold text-steelGray uppercase tracking-wider block">Industry Vertical</label>
+                  <select
+                    value={onboardVertical}
+                    onChange={(e: any) => setOnboardVertical(e.target.value)}
+                    className="w-full bg-slate-50 border border-platinumSilver rounded-lg p-2.5 font-semibold focus:ring-1 focus:ring-deepEmerald outline-none"
+                  >
+                    <option value="education">Education CRM</option>
+                    <option value="healthcare">Healthcare CRM</option>
+                    <option value="real_estate">Real Estate CRM</option>
+                    <option value="manufacturing">Manufacturing CRM</option>
+                    <option value="it">B2B IT Services</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-[10px] font-bold text-steelGray uppercase tracking-wider block">Subscription Tier</label>
+                  <select
+                    value={onboardTier}
+                    onChange={(e: any) => setOnboardTier(e.target.value)}
+                    className="w-full bg-slate-50 border border-platinumSilver rounded-lg p-2.5 font-semibold focus:ring-1 focus:ring-deepEmerald outline-none"
+                  >
+                    <option value="Starter">Starter (25 Seats)</option>
+                    <option value="Growth">Growth (100 Seats)</option>
+                    <option value="Enterprise">Enterprise (Unlimited)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[10px] font-bold text-steelGray uppercase tracking-wider block">Initial Password</label>
+                <input
+                  type="password"
+                  required
+                  value={onboardPassword}
+                  onChange={(e) => setOnboardPassword(e.target.value)}
+                  className="w-full bg-slate-50 border border-platinumSilver rounded-lg p-2.5 font-mono focus:ring-1 focus:ring-deepEmerald outline-none"
+                />
+              </div>
+
+              <div className="flex space-x-2 pt-3">
+                <button
+                  type="submit"
+                  disabled={onboardLoading}
+                  className="flex-1 py-3 bg-deepEmerald hover:bg-emerald-900 text-white rounded-xl text-xs font-bold transition-all shadow flex items-center justify-center space-x-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  <Building className="w-4 h-4 text-emerald-300" />
+                  <span>{onboardLoading ? 'Provisioning Workspace...' : 'Create & Provision Company Workspace'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

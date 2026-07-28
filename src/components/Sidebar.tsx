@@ -6,7 +6,7 @@ import {
   BookOpen, 
   Activity,
   FolderLock,
-  ShieldCheck,
+  Building,
   LogOut
 } from 'lucide-react';
 import { type UserProfile, type Tenant, type TenantRole, db, getRoleCustomName } from '../db/base44BaaS';
@@ -63,7 +63,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   );
 
   const navItems = [
-    { id: 'superadmin', label: 'Super Admin Panel', icon: ShieldCheck, tiers: [-1, 0, 1, 2, 4] },
+    { id: 'superadmin', label: 'Onboard New Company', icon: Building, tiers: [-1, 0, 1, 2, 3, 4] },
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, tiers: [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8] },
     { id: 'pipeline', label: getVerticalLabel('Pipeline'), icon: GitBranch, tiers: [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8] },
     { id: 'hr', label: 'HR & Org Structure', icon: Users, tiers: [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8] },

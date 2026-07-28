@@ -516,6 +516,9 @@ function App() {
                   industryMask={industryMask}
                 />
               )}
+              {activeTab === 'superadmin' && (
+                <SuperAdmin />
+              )}
             </div>
           </main>
         </>
