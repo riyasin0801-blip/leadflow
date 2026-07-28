@@ -109,6 +109,9 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                 : 'Enter your registered Email / Employee ID to update password'}
             </p>
           </div>
+          <div className="p-3 bg-deepEmerald/10 border border-emerald-500/20 rounded-2xl text-center text-[10px] text-emerald-300 font-mono font-bold tracking-wider uppercase">
+            🛡️ Zero-Leakage Data Fortress • Hot-Lead Screen Freeze (Zero Missed Followups)
+          </div>
         </div>
 
         {/* Tab Toggle: Sign In vs Sign Up vs Forgot */}
