@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { API_BASE_URL } from '../config';
 import { db, type Tenant, SUBSCRIPTION_TIERS, logAudit, offboardTenantAsync, cancelOffboardTenantAsync, exportCompliancePackageAsync, onboardNewCompanyAsync } from '../db/base44BaaS';
-import { Building, ShieldCheck, AlertTriangle, RefreshCcw, Activity, Download, Undo2, Trash2, Plus, X } from 'lucide-react';
+import { Building, ShieldCheck, AlertTriangle, RefreshCcw, Activity, Download, Undo2, Trash2, Plus, X, Copy } from 'lucide-react';
 
 export const SuperAdmin: React.FC = () => {
   const [tenants, setTenants] = useState<Tenant[]>(() => db.getTenants());
@@ -253,10 +253,26 @@ export const SuperAdmin: React.FC = () => {
           
           {selectedTenant ? (
             <div className="space-y-5">
-              <div className="space-y-1">
-                <span className="text-[9px] font-mono text-steelGray">TENANT ID: {selectedTenant.id}</span>
-                <p className="text-sm font-bold text-midnightOnyx">{selectedTenant.name}</p>
-                <p className="text-xs text-steelGray">Admin Email: {selectedTenant.admin_email}</p>
+              <div className="space-y-1.5 bg-slate-50 border border-platinumSilver p-3 rounded-xl">
+                <div className="flex items-center justify-between">
+                  <span className="text-[9px] font-mono text-steelGray">TENANT ID: {selectedTenant.id}</span>
+                  <span className="text-[9px] bg-emerald-50 text-emerald-700 font-bold px-1.5 py-0.5 rounded border border-emerald-200">ACTIVE WORKSPACE</span>
+                </div>
+                <p className="text-sm font-serif font-bold text-midnightOnyx">{selectedTenant.name}</p>
+                <p className="text-xs text-steelGray font-semibold">Admin Login: <span className="font-mono text-midnightOnyx font-bold">{selectedTenant.admin_email}</span></p>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    const clientPkg = `🎉 Welcome to LeadYard by Ramansh Ventures!\n\nYour dedicated company workspace for ${selectedTenant.name} has been provisioned:\n\n🌐 Login Portal: https://leadflow-em31.vercel.app\n👤 Admin Username: ${selectedTenant.admin_email}\n🔑 Password: password123\n\nQuick Start Guide:\n1. Log in at https://leadflow-em31.vercel.app\n2. Navigate to "HR & Org Structure" to onboard counselors & managers.\n3. Start adding leads in your "Student Pipeline"!\n\nFor support, contact LeadYard by Ramansh Ventures.`;
+                    navigator.clipboard.writeText(clientPkg);
+                    alert(`✅ Client Onboarding Package for "${selectedTenant.name}" copied to your clipboard!\n\nYou can now paste and send it to ${selectedTenant.admin_email} via WhatsApp or Email.`);
+                  }}
+                  className="w-full mt-2 py-2 px-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition-all shadow-xs flex items-center justify-center space-x-1.5 cursor-pointer"
+                >
+                  <Copy className="w-3.5 h-3.5 text-indigo-200" />
+                  <span>📋 Copy Client Welcome Email & Credentials</span>
+                </button>
               </div>
 
               {/* Workspace State & Offboarding Controls */}
