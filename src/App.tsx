@@ -13,7 +13,7 @@ import { Onboarding } from './pages/Onboarding';
 import { Knowledge } from './pages/Knowledge';
 import { SuperAdmin } from './pages/SuperAdmin';
 import { Login } from './pages/Login';
-import { ShieldCheck, Plus, ExternalLink, LogOut } from 'lucide-react';
+import { ShieldCheck, Plus, ExternalLink, LogOut, Flame } from 'lucide-react';
 
 function App() {
   const [activeOutboundCallLeadId, setActiveOutboundCallLeadId] = useState<string | null>(null);
@@ -429,6 +429,48 @@ function App() {
                   Secure Workspace: {db.getTenants().find(t => t.id === currentUser.tenant_id)?.name || 'Ramansh Ventures'}
                 </span>
               </div>
+
+              {/* 1-Click Live Demo Trigger for Hot Lead Screen Freeze */}
+              <button
+                type="button"
+                onClick={() => {
+                  const demoLead: Lead = {
+                    id: `hot-demo-${Date.now()}`,
+                    tenant_id: currentUser.tenant_id,
+                    name: 'Rahul Verma (High-Intent Prospect)',
+                    email: 'rahul.verma@gmail.com',
+                    phone: '+91 98765 12345',
+                    status: 'claimed_p1',
+                    priority: 'hot',
+                    owner_id: currentUser.id,
+                    owner_name: currentUser.full_name,
+                    team_id: currentUser.team_id || null,
+                    vertical: 'education',
+                    created_at: new Date().toISOString(),
+                    claimed_at: new Date().toISOString(),
+                    last_activity_at: new Date().toISOString(),
+                    days_old: 3,
+                    comments: ['Student urgently inquired about MBA fee structure & scholarship deadline.'],
+                    last_comment: 'Student urgently inquired about MBA fee structure & scholarship deadline.',
+                    last_followup: new Date(Date.now() - 86400000).toISOString(),
+                    next_followup: new Date(Date.now() - 3600000).toISOString(),
+                    revenue: 150000,
+                    utilization_count: 1,
+                    claimed_by_history: [currentUser.id],
+                    approval_status: 'none',
+                    approval_requested_by: null,
+                    approval_chain_owner: null,
+                    source: 'website',
+                    is_blurred: false,
+                    customFieldValues: {}
+                  };
+                  setActiveHotLead(demoLead);
+                }}
+                className="px-3.5 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center space-x-1.5 cursor-pointer animate-pulse-glow"
+              >
+                <Flame className="w-4 h-4 text-yellow-300 animate-bounce" />
+                <span>🔥 Demo Hot Lead Screen Freeze</span>
+              </button>
             </header>
 
             <div className="p-6 flex-1 bg-softLinen">
