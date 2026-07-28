@@ -2,22 +2,46 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --color-bg-base: #F7F5FA;
+  --color-brand-primary: #3D1E6D;
+  --color-accent-lavender: #906BE3;
+  --color-surface-card: #FFFFFF;
+  --color-border: #E4DFF0;
+  --color-text-primary: #1F1533;
+  --color-text-muted: #7A6F94;
+  --color-success: #1E9E6B;
+  --color-warning: #D98A2B;
+  --gradient-brand: linear-gradient(90deg, #3D1E6D 0%, #906BE3 100%);
+}
+
 @layer utilities {
   .backdrop-blur-glass {
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
+  }
+  .bg-gradient-brand {
+    background-image: linear-gradient(90deg, #3D1E6D 0%, #906BE3 100%);
+  }
+  .bg-gradient-brand-dark {
+    background-image: linear-gradient(90deg, #FFFFFF 0%, #C9B6F5 100%);
+  }
+  .font-tabular {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-variant-numeric: tabular-nums;
   }
 }
 
 body {
   margin: 0;
   font-family: 'Inter', sans-serif;
-  background-color: #FAFAF7; /* softLinen */
-  color: #0C0F17; /* midnightOnyx */
+  background-color: var(--color-bg-base);
+  color: var(--color-text-primary);
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Space Grotesk', sans-serif;
+  letter-spacing: -0.02em;
 }
 
 /* Custom scrollbars */
@@ -26,25 +50,25 @@ h1, h2, h3, h4, h5, h6 {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #FAFAF7;
+  background: #F7F5FA;
 }
 ::-webkit-scrollbar-thumb {
-  background: #E2E8F0;
+  background: #E4DFF0;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #cbd5e1;
+  background: #906BE3;
 }
 
 /* Animation classes */
 @keyframes pulseGlow {
   0%, 100% {
-    box-shadow: 0 0 15px rgba(26, 59, 138, 0.3);
-    border-color: rgba(26, 59, 138, 0.5);
+    box-shadow: 0 0 15px rgba(144, 107, 227, 0.3);
+    border-color: rgba(144, 107, 227, 0.5);
   }
   50% {
-    box-shadow: 0 0 30px rgba(26, 59, 138, 0.7);
-    border-color: rgba(26, 59, 138, 0.9);
+    box-shadow: 0 0 30px rgba(144, 107, 227, 0.7);
+    border-color: rgba(144, 107, 227, 0.9);
   }
 }
 
@@ -54,10 +78,10 @@ h1, h2, h3, h4, h5, h6 {
 
 @keyframes pulseBorder {
   0%, 100% {
-    border-color: rgba(15, 81, 50, 0.3);
+    border-color: rgba(61, 30, 109, 0.3);
   }
   50% {
-    border-color: rgba(15, 81, 50, 1);
+    border-color: rgba(144, 107, 227, 1);
   }
 }
 
@@ -79,14 +103,14 @@ h1, h2, h3, h4, h5, h6 {
   flex-wrap: wrap;
   justify-content: space-around;
   align-content: space-around;
-  opacity: 0.04;
+  opacity: 0.05;
 }
 
 .watermark-text {
   font-family: 'Inter', sans-serif;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
-  color: #0C0F17;
+  color: #3D1E6D;
   transform: rotate(-35deg);
   white-space: nowrap;
   user-select: none;

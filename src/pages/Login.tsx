@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ShieldAlert, LogIn, KeyRound, Loader2, UserPlus, CheckCircle, ArrowLeft } from 'lucide-react';
 import { API_BASE_URL } from '../config';
+import { LeadYardLogo } from '../components/LeadYardLogo';
 
 interface LoginProps {
   onLoginSuccess: (accessToken: string, user: { id: string; tenant_id: string; full_name: string; role: string }) => void;
@@ -93,10 +94,8 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
       <div className="absolute bottom-1/3 right-1/4 w-80 h-80 bg-blue-500/5 rounded-full blur-[120px] pointer-events-none" />
 
       <div className="w-full max-w-md bg-deepCharcoal/40 backdrop-blur-xl border border-platinumSilver/10 rounded-[32px] shadow-2xl p-10 space-y-7 relative z-10 transition-all duration-300 hover:shadow-deepEmerald/5">
-        <div className="text-center space-y-3">
-          <div className="w-16 h-16 mx-auto rounded-2xl bg-deepEmerald flex items-center justify-center font-serif text-3xl font-bold text-softLinen shadow-lg shadow-deepEmerald/20 border border-emerald-500/20">
-            LY
-          </div>
+        <div className="text-center space-y-4 flex flex-col items-center">
+          <LeadYardLogo variant="square" darkMode={true} size={48} />
           <div>
             <h1 className="text-2xl font-serif font-bold text-softLinen tracking-wide">
               {mode === 'login' ? 'LeadYard by Ramansh Ventures' : mode === 'signup' ? 'Create Organization Workspace' : 'Reset Password'}

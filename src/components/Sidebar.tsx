@@ -10,6 +10,7 @@ import {
   LogOut
 } from 'lucide-react';
 import { type UserProfile, type Tenant, type TenantRole, db, getRoleCustomName } from '../db/base44BaaS';
+import { LeadYardLogo } from './LeadYardLogo';
 
 interface SidebarProps {
   activeTab: string;
@@ -77,14 +78,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <div className="w-64 bg-midnightOnyx text-white flex flex-col h-screen select-none border-r border-deepCharcoal transition-all duration-300">
       {/* Brand Logo Header */}
-      <div className="p-6 border-b border-deepCharcoal flex items-center space-x-3">
-        <div className="w-8 h-8 rounded-lg bg-deepEmerald flex items-center justify-center font-serif text-lg font-bold text-softLinen shadow-md border border-emerald-500/20">
-          LY
-        </div>
-        <div>
-          <h1 className="text-xl font-serif font-bold text-softLinen leading-none">LeadYard</h1>
-          <span className="text-[9px] text-emerald-400 tracking-wider font-mono font-semibold block mt-0.5">by Ramansh Ventures</span>
-        </div>
+      <div className="p-6 border-b border-deepCharcoal/80 flex items-center">
+        <LeadYardLogo variant="lockup" darkMode={true} size={32} />
       </div>
 
       {/* User Information Display */}
