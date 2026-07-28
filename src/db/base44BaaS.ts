@@ -404,7 +404,7 @@ export const getPermissionActions = (
 
   const tenant = tenantsCache.find(t => t.id === tenantId);
   const role = tenant?.roles?.find(r => r.id === roleId);
-  const tier = role !== undefined ? role.tier : 8;
+  const tier = role !== undefined ? role.tier : (roleId.includes('ceo') || roleId.includes('founder') ? 1 : (roleId.includes('admin') ? 2 : (roleId.includes('cmo') ? 3 : 8)));
 
   const match = DEFAULT_PERMISSION_MATRIX.find(p => p.tier === tier && p.module === module);
   if (match) return match.actions;
@@ -423,7 +423,12 @@ export const getRoleCustomName = (tenantId: string, roleId: string): string => {
   if (roleId === 'Super Admin') return 'Super Admin (Yugantar)';
   const tenant = tenantsCache.find(t => t.id === tenantId);
   const role = tenant?.roles?.find(r => r.id === roleId);
-  return role ? role.name : roleId;
+  if (role) return role.name;
+  if (roleId.includes('ceo') || roleId.includes('founder')) return 'CEO / Founder';
+  if (roleId.includes('admin')) return 'System Administrator';
+  if (roleId.includes('cmo')) return 'Chief Marketing Officer';
+  if (roleId.includes('exec')) return 'Sales Executive';
+  return roleId;
 };
 
 export const getClientIp = async (): Promise<string> => '127.0.0.1';
