@@ -63,12 +63,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
   );
 
   const navItems = [
-    { id: 'superadmin', label: 'Super Admin Panel', icon: ShieldCheck, tiers: [-1] },
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, tiers: [0, 1, 2, 3, 4, 5, 6, 7, 8] },
-    { id: 'pipeline', label: getVerticalLabel('Pipeline'), icon: GitBranch, tiers: [0, 1, 2, 3, 6, 7, 8] },
-    { id: 'hr', label: 'HR & Org Structure', icon: Users, tiers: [0, 1, 2, 4, 5] },
-    { id: 'audit', label: 'Audit & Records', icon: ShieldAlert, tiers: [0, 1, 2, 3, 4, 5, 6, 7] },
-    { id: 'knowledge', label: getVerticalLabel('Knowledge'), icon: BookOpen, tiers: [0, 1, 2, 3, 4, 5, 6, 7, 8] },
+    { id: 'superadmin', label: 'Super Admin Panel', icon: ShieldCheck, tiers: [-1, 0, 1, 2, 4] },
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, tiers: [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8] },
+    { id: 'pipeline', label: getVerticalLabel('Pipeline'), icon: GitBranch, tiers: [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8] },
+    { id: 'hr', label: 'HR & Org Structure', icon: Users, tiers: [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8] },
+    { id: 'audit', label: 'Audit & Records', icon: ShieldAlert, tiers: [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8] },
+    { id: 'knowledge', label: getVerticalLabel('Knowledge'), icon: BookOpen, tiers: [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8] },
   ];
 
   const allowedItems = navItems.filter(item => 
