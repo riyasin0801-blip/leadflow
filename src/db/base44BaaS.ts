@@ -701,3 +701,12 @@ export const exportCompliancePackageAsync = async (tenantId: string) => {
   return res.json();
 };
 
+export const adminResetUserPasswordAsync = async (targetUserId: string, newPassword: string) => {
+  const res = await authenticatedFetch(`${API_BASE_URL}/api/auth/admin-reset-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ target_user_id: targetUserId, new_password: newPassword })
+  });
+  return res.json();
+};
+

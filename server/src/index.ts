@@ -166,10 +166,18 @@ app.get('/api/health/db/stats', authenticateToken, requireSuperAdmin, async (req
 // 1. POST /api/auth/login
 app.post('/api/auth/login', async (req, res) => {
   const { employee_id, password, totp_token } = req.body;
+  const identifier = (employee_id || '').trim();
   try {
-    const userRes = await queryAuth('SELECT id, tenant_id, full_name, employee_id, role, password_hash, mfa_secret, mfa_enabled, failed_login_attempts, lockout_until, is_deleted FROM users WHERE employee_id = $1 AND is_deleted = false', [employee_id]);
+    const userRes = await queryAuth(
+      `SELECT u.id, u.tenant_id, u.full_name, u.employee_id, u.role, u.password_hash, u.mfa_secret, u.mfa_enabled, u.failed_login_attempts, u.lockout_until, u.is_deleted
+       FROM users u
+       LEFT JOIN tenants t ON u.tenant_id = t.id
+       WHERE (LOWER(u.employee_id) = LOWER($1) OR LOWER(t.admin_email) = LOWER($1) OR LOWER(u.id) = LOWER($1))
+         AND u.is_deleted = false`,
+      [identifier]
+    );
     if (userRes.rows.length === 0) {
-      return res.status(401).json({ error: 'Invalid employee ID or password' });
+      return res.status(401).json({ error: 'Invalid Email / Employee ID or password' });
     }
     const user = userRes.rows[0];
 
@@ -489,6 +497,62 @@ app.post('/api/auth/reset-password', async (req, res) => {
     }
 
     res.json({ success: true, message: 'Password successfully reset! You may now log in with your new password.' });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// 7b. POST /api/auth/admin-reset-password (Tenant Admin resets employee password)
+app.post('/api/auth/admin-reset-password', authenticateToken, async (req: any, res) => {
+  const { target_user_id, new_password } = req.body;
+  if (!target_user_id || !new_password) {
+    return res.status(400).json({ error: 'target_user_id and new_password are required' });
+  }
+  if (new_password.length < 6) {
+    return res.status(400).json({ error: 'Password must be at least 6 characters' });
+  }
+
+  try {
+    // 1. Fetch Target User
+    const targetRes = await queryAuth(
+      'SELECT id, tenant_id, full_name, employee_id, role FROM users WHERE id = $1 AND is_deleted = false',
+      [target_user_id]
+    );
+    if (targetRes.rows.length === 0) {
+      return res.status(404).json({ error: 'Target user not found' });
+    }
+    const targetUser = targetRes.rows[0];
+
+    // 2. FOUNDER PROTECTION RULE:
+    // If target user is Founder / CEO (role contains ceo or founder), ONLY Founder themselves via email reset is allowed!
+    if (targetUser.role.includes('ceo') || targetUser.role.includes('founder') || targetUser.role === 'role-ceo') {
+      if (req.user.userId !== targetUser.id) {
+        return res.status(403).json({
+          error: "SECURITY RESTRICTION: Founder / CEO password cannot be reset by other admins. Password reset for Founder accounts must be performed exclusively via the Founder's registered Email."
+        });
+      }
+    }
+
+    // 3. Verify requesting user is Admin/CEO of the same tenant or Super Admin
+    if (req.user.role !== 'Super Admin' && req.user.tenantId !== targetUser.tenant_id) {
+      return res.status(403).json({ error: 'Access denied. You can only manage users within your organization workspace.' });
+    }
+
+    // 4. Update Password Hash
+    const passwordHash = bcrypt.hashSync(new_password, 10);
+    await queryAuth(
+      'UPDATE users SET password_hash = $1, failed_login_attempts = 0, lockout_until = NULL WHERE id = $2',
+      [passwordHash, target_user_id]
+    );
+
+    // 5. Log Audit Log
+    await queryWithTenant(
+      targetUser.tenant_id,
+      'INSERT INTO audit_logs (id, tenant_id, user_id, user_name, action, details) VALUES ($1, $2, $3, $4, $5, $6)',
+      [`audit-${Date.now()}`, targetUser.tenant_id, req.user.userId, req.user.role, 'ADMIN_RESET_USER_PASSWORD', `Admin reset password for employee ${targetUser.full_name} (${targetUser.employee_id})`]
+    );
+
+    res.json({ success: true, message: `Password for ${targetUser.full_name} (${targetUser.employee_id}) has been updated successfully.` });
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }

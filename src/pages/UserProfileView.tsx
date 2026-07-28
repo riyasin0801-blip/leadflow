@@ -11,7 +11,8 @@ import {
   getRoleCustomName,
   SUBSCRIPTION_TIERS,
   logAudit,
-  exportCompliancePackageAsync
+  exportCompliancePackageAsync,
+  adminResetUserPasswordAsync
 } from '../db/base44BaaS';
 import { Calendar, Heart, UserMinus, ShieldAlert, Settings, Users, Key, Plus, Trash2, Building, ArrowUpCircle, Download } from 'lucide-react';
 
@@ -28,6 +29,31 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
   const [selectedUser, setSelectedUser] = useState<UserProfile>(currentUser);
   const [orgTree, setOrgTree] = useState<OrgNode | null>(null);
   
+  // Admin password reset state
+  const [showAdminResetModal, setShowAdminResetModal] = useState<boolean>(false);
+  const [adminResetNewPassword, setAdminResetNewPassword] = useState<string>('');
+  const [adminResetMsg, setAdminResetMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const handleAdminResetPasswordSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAdminResetMsg(null);
+    try {
+      const res = await adminResetUserPasswordAsync(selectedUser.id, adminResetNewPassword);
+      if (res.error) {
+        setAdminResetMsg({ type: 'error', text: res.error });
+      } else {
+        setAdminResetMsg({ type: 'success', text: res.message || 'Password updated successfully!' });
+        setAdminResetNewPassword('');
+        setTimeout(() => {
+          setShowAdminResetModal(false);
+          setAdminResetMsg(null);
+        }, 3000);
+      }
+    } catch (err: any) {
+      setAdminResetMsg({ type: 'error', text: err.message || 'Failed to reset password.' });
+    }
+  };
+
   // Offboarding kill-switch wizard states
   const [showKillSwitchWizard, setShowKillSwitchWizard] = useState<boolean>(false);
   const [targetReassignId, setTargetReassignId] = useState<string>('');
@@ -420,18 +446,77 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
               </div>
             </div>
 
-            {isAdminOrCEO && selectedUser.id !== currentUser.id && selectedUser.status === 'active' && (
-              <div className="border-t border-platinumSilver pt-4">
-                {!showKillSwitchWizard ? (
+            {isAdminOrCEO && selectedUser.status === 'active' && (
+              <div className="border-t border-platinumSilver pt-4 space-y-3">
+                {/* Reset Password Section */}
+                {!showAdminResetModal ? (
                   <button
                     type="button"
-                    onClick={() => setShowKillSwitchWizard(true)}
-                    className="w-full py-2.5 bg-red-100 text-red-700 hover:bg-red-200 border border-red-300/40 rounded-lg text-xs font-bold transition-all flex items-center justify-center space-x-1.5"
+                    onClick={() => { setShowAdminResetModal(true); setAdminResetMsg(null); }}
+                    className="w-full py-2.5 bg-deepCharcoal text-softLinen hover:bg-black border border-platinumSilver/20 rounded-lg text-xs font-bold transition-all flex items-center justify-center space-x-1.5 cursor-pointer shadow-sm"
                   >
-                    <UserMinus className="w-4 h-4" />
-                    <span>Launch Off-Boarding Kill-Switch</span>
+                    <Key className="w-4 h-4 text-emerald-400" />
+                    <span>Reset Employee Password</span>
                   </button>
                 ) : (
+                  <form onSubmit={handleAdminResetPasswordSubmit} className="bg-slate-50 border border-platinumSilver rounded-xl p-4 space-y-3 animate-fade-in">
+                    <div className="flex items-center space-x-1.5 text-xs text-midnightOnyx font-bold">
+                      <Key className="w-4 h-4 text-deepEmerald" />
+                      <span>Admin Password Reset: {selectedUser.full_name}</span>
+                    </div>
+
+                    {adminResetMsg && (
+                      <div className={`p-2.5 rounded text-xs font-bold leading-normal font-mono ${
+                        adminResetMsg.type === 'success' ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-red-100 text-red-800 border border-red-300'
+                      }`}>
+                        {adminResetMsg.text}
+                      </div>
+                    )}
+
+                    <div className="space-y-1">
+                      <label className="text-[10px] text-steelGray uppercase tracking-wider block font-bold">New Password (Min 6 chars)</label>
+                      <input
+                        type="password"
+                        required
+                        minLength={6}
+                        value={adminResetNewPassword}
+                        onChange={(e) => setAdminResetNewPassword(e.target.value)}
+                        placeholder="••••••••"
+                        className="w-full bg-white border border-platinumSilver text-xs rounded p-2 focus:ring-1 focus:ring-deepEmerald outline-none"
+                      />
+                    </div>
+
+                    <div className="flex space-x-2">
+                      <button
+                        type="submit"
+                        disabled={!adminResetNewPassword}
+                        className="flex-1 py-2 bg-deepEmerald hover:bg-deepEmerald/90 text-white rounded font-bold text-xs transition-colors shadow disabled:opacity-50 cursor-pointer"
+                      >
+                        Update Password
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => { setShowAdminResetModal(false); setAdminResetMsg(null); }}
+                        className="px-3 py-2 bg-white border border-platinumSilver rounded text-xs font-semibold hover:bg-slate-100 transition-colors cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </form>
+                )}
+
+                {selectedUser.id !== currentUser.id && (
+                  <div>
+                    {!showKillSwitchWizard ? (
+                      <button
+                        type="button"
+                        onClick={() => setShowKillSwitchWizard(true)}
+                        className="w-full py-2.5 bg-red-100 text-red-700 hover:bg-red-200 border border-red-300/40 rounded-lg text-xs font-bold transition-all flex items-center justify-center space-x-1.5 cursor-pointer"
+                      >
+                        <UserMinus className="w-4 h-4" />
+                        <span>Launch Off-Boarding Kill-Switch</span>
+                      </button>
+                    ) : (
                   <form onSubmit={handleKillSwitchTrigger} className="bg-red-50 border border-red-200 rounded-xl p-4 space-y-3 animate-fade-in">
                     <div className="flex items-center space-x-1.5 text-xs text-red-800 font-bold">
                       <ShieldAlert className="w-4 h-4 text-red-600 animate-bounce" />
@@ -480,6 +565,8 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                       </div>
                     )}
                   </form>
+                )}
+                  </div>
                 )}
               </div>
             )}
