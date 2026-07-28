@@ -58,6 +58,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
 
   // Profile Editing states
   const [isEditingProfile, setIsEditingProfile] = useState<boolean>(false);
+  const [photoSourceMode, setPhotoSourceMode] = useState<'file' | 'link'>('file');
   const [editFullName, setEditFullName] = useState<string>(selectedUser.full_name);
   const [editCallerId, setEditCallerId] = useState<string>(selectedUser.caller_id || '');
   const [editDob, setEditDob] = useState<string>(selectedUser.dob ? new Date(selectedUser.dob).toISOString().split('T')[0] : '');
@@ -65,6 +66,33 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
   const [editPhoto, setEditPhoto] = useState<string>(selectedUser.photo || '');
   const [profileEditMsg, setProfileEditMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [isSavingProfile, setIsSavingProfile] = useState<boolean>(false);
+
+  // Handle local device image file upload
+  const handleDeviceImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const base64Url = event.target?.result as string;
+        if (base64Url) {
+          setEditPhoto(base64Url);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  // Helper to normalize Google Drive share link into direct image URL
+  const handleLinkInput = (url: string) => {
+    let finalUrl = url.trim();
+    if (finalUrl.includes('drive.google.com/file/d/')) {
+      const match = finalUrl.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (match && match[1]) {
+        finalUrl = `https://drive.google.com/uc?export=view&id=${match[1]}`;
+      }
+    }
+    setEditPhoto(finalUrl);
+  };
 
   useEffect(() => {
     setEditFullName(selectedUser.full_name);
@@ -606,15 +634,74 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                     />
                   </div>
 
-                  <div className="space-y-1 col-span-2">
-                    <label className="text-[10px] font-bold text-steelGray uppercase tracking-wider">Profile Photo URL</label>
-                    <input
-                      type="url"
-                      value={editPhoto}
-                      onChange={(e) => setEditPhoto(e.target.value)}
-                      placeholder="https://..."
-                      className="w-full bg-white border border-platinumSilver rounded-lg p-2 focus:ring-1 focus:ring-deepEmerald outline-none"
-                    />
+                  {/* Multi-Source Profile Photo Selector */}
+                  <div className="space-y-2 col-span-2 border-t border-platinumSilver/60 pt-3">
+                    <div className="flex items-center justify-between">
+                      <label className="text-[10px] font-bold text-steelGray uppercase tracking-wider block">
+                        Profile Picture
+                      </label>
+                      <div className="flex bg-slate-200/60 p-0.5 rounded-lg text-[10px] font-bold">
+                        <button
+                          type="button"
+                          onClick={() => setPhotoSourceMode('file')}
+                          className={`px-2 py-0.5 rounded-md transition-all cursor-pointer ${
+                            photoSourceMode === 'file' ? 'bg-white text-midnightOnyx shadow-xs' : 'text-steelGray'
+                          }`}
+                        >
+                          📁 Upload Device File
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPhotoSourceMode('link')}
+                          className={`px-2 py-0.5 rounded-md transition-all cursor-pointer ${
+                            photoSourceMode === 'link' ? 'bg-white text-midnightOnyx shadow-xs' : 'text-steelGray'
+                          }`}
+                        >
+                          🔗 Link (Drive/Web)
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Preview Avatar */}
+                    {editPhoto && (
+                      <div className="flex items-center space-x-3 bg-white p-2.5 rounded-xl border border-platinumSilver">
+                        <img
+                          src={editPhoto}
+                          alt="Preview"
+                          className="w-12 h-12 rounded-full object-cover ring-2 ring-deepEmerald/40 shrink-0"
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150';
+                          }}
+                        />
+                        <div className="text-[10px] text-steelGray space-y-0.5 min-w-0">
+                          <span className="font-bold text-midnightOnyx block">Photo Preview</span>
+                          <span className="font-mono text-[9px] block truncate text-steelGray">{editPhoto.substring(0, 45)}...</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {photoSourceMode === 'file' ? (
+                      <div className="space-y-1">
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleDeviceImageUpload}
+                          className="w-full bg-white border border-platinumSilver rounded-lg text-xs p-2 file:mr-3 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-deepEmerald file:text-white cursor-pointer"
+                        />
+                        <span className="text-[9px] text-steelGray block font-mono">Select any image file from your computer or phone (.JPG, .PNG, .WEBP)</span>
+                      </div>
+                    ) : (
+                      <div className="space-y-1">
+                        <input
+                          type="url"
+                          value={editPhoto}
+                          onChange={(e) => handleLinkInput(e.target.value)}
+                          placeholder="Paste Google Drive share link, Unsplash, or direct image URL..."
+                          className="w-full bg-white border border-platinumSilver rounded-lg p-2 font-mono text-xs focus:ring-1 focus:ring-deepEmerald outline-none"
+                        />
+                        <span className="text-[9px] text-steelGray block font-mono">Supports Google Drive share links, Dropbox, Unsplash, or direct image links.</span>
+                      </div>
+                    )}
                   </div>
                 </div>
 
