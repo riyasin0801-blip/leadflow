@@ -31,6 +31,45 @@ function App() {
     return null;
   });
 
+  // Email verification token handling
+  const [verificationStatus, setVerificationStatus] = useState<{ loading: boolean; success: boolean; message: string } | null>(null);
+
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const token = urlParams.get('token') || urlParams.get('verify_token');
+    if (token && (window.location.pathname.includes('verify-email') || window.location.search.includes('token='))) {
+      setVerificationStatus({ loading: true, success: false, message: 'Verifying your email address...' });
+      fetch(`${API_BASE_URL}/api/auth/verify-email`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token })
+      })
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            setVerificationStatus({
+              loading: false,
+              success: true,
+              message: '🎉 Email Verified! Your company workspace is now activated for full CRM usage.'
+            });
+          } else {
+            setVerificationStatus({
+              loading: false,
+              success: false,
+              message: data.error || 'Verification link expired or invalid.'
+            });
+          }
+        })
+        .catch(() => {
+          setVerificationStatus({
+            loading: false,
+            success: false,
+            message: 'Failed to verify email. Please try again.'
+          });
+        });
+    }
+  }, []);
+
   // On mount: attempt silent refresh to restore access token from HTTP-only cookie
   const [sessionReady, setSessionReady] = useState(false);
   useEffect(() => {
@@ -522,6 +561,59 @@ function App() {
             </div>
           </main>
         </>
+      )}
+
+      {/* Email Verification Status Modal */}
+      {verificationStatus && (
+        <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl border border-emerald-300 shadow-2xl max-w-md w-full p-6 text-center space-y-4 animate-fade-in">
+            {verificationStatus.loading ? (
+              <div className="space-y-3 py-6">
+                <div className="w-12 h-12 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
+                <h3 className="text-base font-serif font-bold text-midnightOnyx">Verifying Email Address...</h3>
+                <p className="text-xs text-steelGray">Activating your company CRM workspace...</p>
+              </div>
+            ) : verificationStatus.success ? (
+              <div className="space-y-4 py-4">
+                <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto shadow-inner">
+                  <ShieldCheck className="w-8 h-8" />
+                </div>
+                <h3 className="text-lg font-serif font-bold text-midnightOnyx">Email Verified Successfully!</h3>
+                <p className="text-xs text-slate-600 font-medium leading-relaxed">
+                  {verificationStatus.message}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setVerificationStatus(null);
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                  }}
+                  className="w-full py-3 bg-deepEmerald hover:bg-emerald-900 text-white rounded-xl text-xs font-bold transition-all shadow cursor-pointer"
+                >
+                  🚀 Proceed to CRM Login & Dashboard
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-4 py-4">
+                <div className="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto shadow-inner">
+                  <ShieldCheck className="w-8 h-8 text-red-500" />
+                </div>
+                <h3 className="text-lg font-serif font-bold text-midnightOnyx">Verification Result</h3>
+                <p className="text-xs text-slate-700 font-medium">{verificationStatus.message}</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setVerificationStatus(null);
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                  }}
+                  className="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
       )}
     </div>
   );

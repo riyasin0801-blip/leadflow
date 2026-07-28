@@ -11,7 +11,13 @@ import nodeCrypto from 'crypto';
 import helmet from 'helmet';
 import nodemailer from 'nodemailer';
 
-const sendWelcomeEmailAsync = async (toEmail: string, orgName: string, fullName: string, tempPassword: string) => {
+const sendWelcomeEmailAsync = async (
+  toEmail: string, 
+  orgName: string, 
+  fullName: string, 
+  tempPassword: string,
+  verificationLink: string
+) => {
   try {
     const host = process.env.SMTP_HOST || 'smtp.gmail.com';
     const port = parseInt(process.env.SMTP_PORT || '587');
@@ -19,42 +25,48 @@ const sendWelcomeEmailAsync = async (toEmail: string, orgName: string, fullName:
     const pass = process.env.SMTP_PASS;
 
     const transporter = (user && pass) 
-      ? nodemailer.createTransport({ host, port, secure: port === 465, auth: { user, pass }, connectionTimeout: 3000, greetingTimeout: 3000, socketTimeout: 3000 })
+      ? nodemailer.createTransport({ host, port, secure: port === 465, auth: { user, pass }, connectionTimeout: 5000, greetingTimeout: 5000, socketTimeout: 5000 })
       : nodemailer.createTransport({
           host: 'smtp.ethereal.email',
           port: 587,
           auth: { user: 'leadyard.onboarding@ethereal.email', pass: 'leadyardPass2026' },
-          connectionTimeout: 3000,
-          greetingTimeout: 3000,
-          socketTimeout: 3000
+          connectionTimeout: 5000,
+          greetingTimeout: 5000,
+          socketTimeout: 5000
         });
 
     const htmlContent = `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e0e0e0; border-radius: 12px; padding: 24px; background-color: #ffffff;">
-        <div style="text-align: center; border-bottom: 2px solid #10b981; padding-bottom: 16px; margin-bottom: 24px;">
-          <h1 style="color: #0f172a; margin: 0; font-size: 24px;">LeadYard</h1>
-          <p style="color: #64748b; margin: 4px 0 0 0; font-size: 12px;">by Ramansh Ventures</p>
+      <div style="font-family: 'Segoe UI', Helvetica, Arial, sans-serif; max-width: 620px; margin: 0 auto; border: 1px solid #cbd5e1; border-radius: 16px; padding: 32px; background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+        <div style="text-align: center; border-bottom: 2px solid #10b981; padding-bottom: 20px; margin-bottom: 28px;">
+          <h1 style="color: #0f172a; margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.5px;">LeadYard</h1>
+          <p style="color: #059669; margin: 4px 0 0 0; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">BY RAMANSH VENTURES</p>
         </div>
 
-        <h2 style="color: #0f172a; font-size: 18px;">Welcome to LeadYard, ${fullName}!</h2>
-        <p style="color: #334155; line-height: 1.6;">
-          Your dedicated multi-tenant workspace for <strong>${orgName}</strong> has been successfully provisioned and configured.
+        <h2 style="color: #0f172a; font-size: 20px; font-weight: 700; margin-bottom: 12px;">Welcome to LeadYard, ${fullName}!</h2>
+        <p style="color: #334155; line-height: 1.6; font-size: 14px;">
+          Your dedicated multi-tenant workspace for <strong>${orgName}</strong> has been provisioned. To get started with your CRM usage, please verify your email address below.
         </p>
 
-        <div style="background-color: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px; margin: 20px 0;">
-          <p style="margin: 4px 0; color: #475569; font-size: 13px;"><strong>Login Portal:</strong> <a href="https://leadflow-em31.vercel.app" style="color: #2563eb;">https://leadflow-em31.vercel.app</a></p>
-          <p style="margin: 4px 0; color: #475569; font-size: 13px;"><strong>Admin Email:</strong> <span style="font-family: monospace;">${toEmail}</span></p>
-          <p style="margin: 4px 0; color: #475569; font-size: 13px;"><strong>Temporary Password:</strong> <span style="font-family: monospace; font-weight: bold; color: #0f172a;">${tempPassword}</span></p>
+        <!-- VERIFICATION BUTTON -->
+        <div style="text-align: center; margin: 32px 0;">
+          <a href="${verificationLink}" style="background-color: #059669; color: #ffffff; padding: 16px 36px; font-weight: 700; border-radius: 12px; text-decoration: none; display: inline-block; font-size: 15px; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);">
+            ✉️ Verify Email & Activate Company Workspace
+          </a>
         </div>
 
-        <h3 style="color: #0f172a; font-size: 14px; margin-top: 24px;">Quick Start Checklist:</h3>
-        <ol style="color: #475569; line-height: 1.6; padding-left: 20px;">
-          <li>Log into your workspace at <a href="https://leadflow-em31.vercel.app" style="color: #2563eb;">https://leadflow-em31.vercel.app</a></li>
-          <li>Go to <strong>HR & Org Structure</strong> to invite your team leaders and counselors.</li>
-          <li>Start managing and tracking leads in your private <strong>Student Pipeline</strong>!</li>
-        </ol>
+        <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin: 24px 0;">
+          <p style="margin: 0 0 10px 0; color: #0f172a; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">Workspace Access Credentials:</p>
+          <p style="margin: 6px 0; color: #475569; font-size: 13px;"><strong>Login Portal:</strong> <a href="https://leadflow-em31.vercel.app" style="color: #2563eb; font-weight: 600;">https://leadflow-em31.vercel.app</a></p>
+          <p style="margin: 6px 0; color: #475569; font-size: 13px;"><strong>Admin Email:</strong> <span style="font-family: monospace; font-weight: 700; color: #0f172a;">${toEmail}</span></p>
+          <p style="margin: 6px 0; color: #475569; font-size: 13px;"><strong>Temporary Password:</strong> <span style="font-family: monospace; font-weight: 700; color: #059669;">${tempPassword}</span></p>
+        </div>
 
-        <div style="margin-top: 32px; padding-top: 16px; border-top: 1px solid #e2e8f0; text-align: center; color: #94a3b8; font-size: 11px;">
+        <p style="color: #64748b; font-size: 12px; line-height: 1.5; text-align: center; margin-top: 24px;">
+          If the button above does not work, copy and paste this verification URL into your browser:<br/>
+          <a href="${verificationLink}" style="color: #2563eb; word-break: break-all;">${verificationLink}</a>
+        </p>
+
+        <div style="margin-top: 36px; padding-top: 20px; border-top: 1px solid #f1f5f9; text-align: center; color: #94a3b8; font-size: 11px;">
           LeadYard by Ramansh Ventures • Data Fortress & Zero Missed Follow-Up CRM
         </div>
       </div>
@@ -63,10 +75,10 @@ const sendWelcomeEmailAsync = async (toEmail: string, orgName: string, fullName:
     const info = await transporter.sendMail({
       from: '"LeadYard Onboarding" <onboarding@leadyard.com>',
       to: toEmail,
-      subject: `🎉 Access Credentials for ${orgName} — LeadYard by Ramansh Ventures`,
+      subject: `🎉 Verify Email & Activate ${orgName} Workspace — LeadYard by Ramansh Ventures`,
       html: htmlContent
     });
-    console.log(`[SMTP EMAIL SENT] Welcome email successfully delivered to ${toEmail}. MessageID: ${info.messageId}`);
+    console.log(`[SMTP EMAIL SENT] Welcome & Verification email successfully delivered to ${toEmail}. MessageID: ${info.messageId}`);
     return { success: true, messageId: info.messageId };
   } catch (err: any) {
     console.error(`[SMTP EMAIL ERROR] Failed to send email to ${toEmail}:`, err.message);
@@ -384,9 +396,17 @@ app.post('/api/auth/register', async (req, res) => {
       maxAge: 7 * 24 * 60 * 60 * 1000
     });
 
-    // Dispatch real welcome email asynchronously in background without blocking response
+    // Generate 7-day Email Verification Token & Verification Link
     const recipientEmail = employee_id.includes('@') ? employee_id : adminEmail;
-    sendWelcomeEmailAsync(recipientEmail, org_name, full_name, password).catch(err => {
+    const verificationToken = jwt.sign(
+      { userId, tenantId, scope: 'email_verification' },
+      JWT_ACCESS_SECRET,
+      { expiresIn: '7d' }
+    );
+    const verificationLink = `https://leadflow-em31.vercel.app/verify-email?token=${verificationToken}`;
+
+    // Dispatch real welcome email asynchronously in background with verification link
+    sendWelcomeEmailAsync(recipientEmail, org_name, full_name, password, verificationLink).catch(err => {
       console.error('[BG EMAIL DISPATCH ERROR]', err);
     });
 
@@ -400,12 +420,38 @@ app.post('/api/auth/register', async (req, res) => {
         employee_id,
         login_url: 'https://leadflow-em31.vercel.app',
         temporary_password: password,
+        verification_link: verificationLink,
         email_sent: true
       }
     });
   } catch (error: any) {
     console.error('Registration Error:', error);
     res.status(500).json({ error: error.message || 'Registration failed' });
+  }
+});
+
+// 1c. POST /api/auth/verify-email (Verify email address and activate CRM usage)
+app.post('/api/auth/verify-email', async (req, res) => {
+  const { token } = req.body;
+  if (!token) return res.status(400).json({ error: 'Verification token is required.' });
+
+  try {
+    const decoded: any = jwt.verify(token, JWT_ACCESS_SECRET);
+    if (decoded.scope !== 'email_verification') {
+      return res.status(403).json({ error: 'Invalid verification token.' });
+    }
+
+    await queryAuth('UPDATE tenants SET status = \'active\' WHERE id = $1', [decoded.tenantId]);
+    await queryAuth('UPDATE users SET is_deleted = false WHERE id = $1', [decoded.userId]);
+
+    res.json({
+      success: true,
+      message: 'Email address verified successfully! Your company workspace is now activated for full CRM usage.',
+      tenantId: decoded.tenantId,
+      userId: decoded.userId
+    });
+  } catch (err: any) {
+    res.status(400).json({ error: 'Verification link expired or invalid.' });
   }
 });
 
