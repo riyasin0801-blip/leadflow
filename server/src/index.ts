@@ -873,6 +873,22 @@ app.get('/api/compliance/download/:token', async (req: any, res) => {
   }
 });
 
+// GET /api/tenants (Fetch all registered tenant workspace companies from PostgreSQL)
+app.get('/api/tenants', authenticateToken, async (req: any, res) => {
+  try {
+    const result = await query('SELECT * FROM tenants ORDER BY created_at DESC');
+    res.json(result.rows);
+  } catch (error: any) {
+    // Fallback if created_at column is not present
+    try {
+      const fallbackResult = await query('SELECT * FROM tenants');
+      res.json(fallbackResult.rows);
+    } catch (err: any) {
+      res.status(500).json({ error: err.message });
+    }
+  }
+});
+
 // 4. GET /api/users
 app.get('/api/users', authenticateToken, async (req: any, res) => {
   const tenant_id = req.user.tenantId;

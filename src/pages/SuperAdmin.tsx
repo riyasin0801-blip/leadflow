@@ -1,11 +1,19 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { API_BASE_URL } from '../config';
-import { db, type Tenant, SUBSCRIPTION_TIERS, logAudit, offboardTenantAsync, cancelOffboardTenantAsync, exportCompliancePackageAsync, onboardNewCompanyAsync } from '../db/base44BaaS';
+import { db, type Tenant, SUBSCRIPTION_TIERS, logAudit, offboardTenantAsync, cancelOffboardTenantAsync, exportCompliancePackageAsync, onboardNewCompanyAsync, fetchTenantsAsync } from '../db/base44BaaS';
 import { Building, ShieldCheck, AlertTriangle, RefreshCcw, Activity, Download, Undo2, Trash2, Plus, X, Copy, MessageSquare } from 'lucide-react';
 
 export const SuperAdmin: React.FC = () => {
   const [tenants, setTenants] = useState<Tenant[]>(() => db.getTenants());
   const [selectedTenant, setSelectedTenant] = useState<Tenant | null>(null);
+
+  useEffect(() => {
+    fetchTenantsAsync().then(data => {
+      if (data && data.length > 0) {
+        setTenants(data);
+      }
+    });
+  }, []);
 
   // Onboard New Company modal states
   const [showOnboardModal, setShowOnboardModal] = useState<boolean>(false);
@@ -216,8 +224,9 @@ export const SuperAdmin: React.FC = () => {
           <div className="p-4 border-b border-platinumSilver bg-softLinen flex justify-between items-center">
             <h2 className="text-sm font-serif font-bold text-midnightOnyx">Active Tenant Directories</h2>
             <button 
-              onClick={() => setTenants(db.getTenants())}
-              className="p-1 hover:bg-platinumSilver rounded transition-colors text-steelGray"
+              type="button"
+              onClick={() => fetchTenantsAsync().then(data => setTenants(data))}
+              className="p-1 hover:bg-platinumSilver rounded transition-colors text-steelGray cursor-pointer"
             >
               <RefreshCcw className="w-3.5 h-3.5" />
             </button>

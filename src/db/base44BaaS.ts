@@ -800,3 +800,36 @@ export const onboardNewCompanyAsync = async (payload: {
   return data;
 };
 
+export const fetchTenantsAsync = async () => {
+  try {
+    const res = await authenticatedFetch(`${API_BASE_URL}/api/tenants`);
+    if (res.ok) {
+      const tenantsData = await res.json();
+      if (Array.isArray(tenantsData) && tenantsData.length > 0) {
+        const mappedTenants: Tenant[] = tenantsData.map((t: any) => ({
+          id: t.id,
+          name: t.name,
+          admin_email: t.admin_email || `${t.id}@organization.com`,
+          status: t.status || 'active',
+          currency: t.currency || '₹',
+          region: t.region || 'IN',
+          office_lat: t.office_lat || 19.0760,
+          office_lng: t.office_lng || 72.8777,
+          vertical: t.vertical || 'education',
+          subscriptionTier: t.subscription_tier || t.subscriptionTier || 'Growth',
+          billingStatus: t.billing_status || t.billingStatus || 'paid',
+          paymentHistory: t.payment_history || t.paymentHistory || [],
+          customFields: t.custom_fields || t.customFields || [],
+          roles: t.roles || []
+        }));
+
+        db.setTenants(mappedTenants);
+        return mappedTenants;
+      }
+    }
+  } catch (e) {
+    console.error('Failed to fetch tenants from API:', e);
+  }
+  return db.getTenants();
+};
+
