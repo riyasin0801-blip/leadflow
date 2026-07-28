@@ -1323,6 +1323,38 @@ app.get('/api/knowledge', authenticateToken, async (req: any, res) => {
   }
 });
 
+// 14b. POST /api/knowledge (Upload / Create new document knowledge article)
+app.post('/api/knowledge', authenticateToken, async (req: any, res) => {
+  const { title, category, content, vertical } = req.body;
+  const tenant_id = req.user.tenantId;
+  if (!title || !content) {
+    return res.status(400).json({ error: 'Title and content are required' });
+  }
+
+  try {
+    const newDoc = {
+      id: `kb-${Date.now()}`,
+      tenant_id,
+      title,
+      category: category || 'Admissions',
+      content,
+      vertical: vertical || 'education',
+      created_at: new Date().toISOString()
+    };
+
+    await queryWithTenant(
+      tenant_id,
+      `INSERT INTO knowledge_base (id, tenant_id, title, category, content, vertical)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [newDoc.id, tenant_id, newDoc.title, newDoc.category, newDoc.content, newDoc.vertical]
+    );
+
+    res.json(newDoc);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // 15. POST /api/audit-logs (user_id and user_name derived from JWT, not request body)
 app.post('/api/audit-logs', authenticateToken, async (req: any, res) => {
   const { lead_id, lead_name, action, details } = req.body;

@@ -710,3 +710,23 @@ export const adminResetUserPasswordAsync = async (targetUserId: string, newPassw
   return res.json();
 };
 
+export const addKnowledgeAsync = async (item: {
+  tenant_id: string;
+  vertical: 'education' | 'healthcare' | 'real_estate' | 'manufacturing' | 'it';
+  category: string;
+  title: string;
+  content: string;
+}) => {
+  const res = await authenticatedFetch(`${API_BASE_URL}/api/knowledge`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(item)
+  });
+  const data = await res.json();
+  if (data && data.id) {
+    const current = db.getKnowledge();
+    db.setKnowledge([data, ...current]);
+  }
+  return data;
+};
+
