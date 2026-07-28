@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ShieldAlert, LogIn, KeyRound, Loader2, UserPlus } from 'lucide-react';
+import { ShieldAlert, LogIn, KeyRound, Loader2, UserPlus, CheckCircle, ArrowLeft } from 'lucide-react';
 import { API_BASE_URL } from '../config';
 
 interface LoginProps {
@@ -7,7 +7,7 @@ interface LoginProps {
 }
 
 export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
-  const [mode, setMode] = useState<'login' | 'signup'>('login');
+  const [mode, setMode] = useState<'login' | 'signup' | 'forgot'>('login');
   const [orgName, setOrgName] = useState('');
   const [fullName, setFullName] = useState('');
   const [employeeId, setEmployeeId] = useState('');
@@ -15,14 +15,47 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
   const [totpToken, setTotpToken] = useState('');
   const [mfaRequired, setMfaRequired] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  // Forgot password states
+  const [forgotIdentifier, setForgotIdentifier] = useState('');
+  const [forgotNewPassword, setForgotNewPassword] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setSuccessMsg(null);
     setLoading(true);
 
     try {
+      if (mode === 'forgot') {
+        // Step 1: Request 15-minute reset token
+        const requestRes = await fetch(`${API_BASE_URL}/api/auth/forgot-password`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ employee_id: forgotIdentifier }),
+        });
+        const reqData = await requestRes.json();
+        if (!requestRes.ok) throw new Error(reqData.error || 'Password reset request failed');
+
+        // Step 2: Confirm password update using issued token
+        const resetRes = await fetch(`${API_BASE_URL}/api/auth/reset-password`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token: reqData.resetToken, new_password: forgotNewPassword }),
+        });
+        const resetData = await resetRes.json();
+        if (!resetRes.ok) throw new Error(resetData.error || 'Password update failed');
+
+        setSuccessMsg('Password updated successfully! You may now sign in with your new password.');
+        setEmployeeId(forgotIdentifier);
+        setPassword(forgotNewPassword);
+        setMode('login');
+        setLoading(false);
+        return;
+      }
+
       const endpoint = mode === 'signup' ? `${API_BASE_URL}/api/auth/register` : `${API_BASE_URL}/api/auth/login`;
       const bodyPayload = mode === 'signup'
         ? { org_name: orgName, full_name: fullName, employee_id: employeeId, password }
@@ -59,44 +92,64 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
       <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-deepEmerald/10 rounded-full blur-[100px] pointer-events-none" />
       <div className="absolute bottom-1/3 right-1/4 w-80 h-80 bg-blue-500/5 rounded-full blur-[120px] pointer-events-none" />
 
-      <div className="w-full max-w-md bg-deepCharcoal/40 backdrop-blur-xl border border-platinumSilver/10 rounded-[32px] shadow-2xl p-10 space-y-8 relative z-10 transition-all duration-300 hover:shadow-deepEmerald/5">
+      <div className="w-full max-w-md bg-deepCharcoal/40 backdrop-blur-xl border border-platinumSilver/10 rounded-[32px] shadow-2xl p-10 space-y-7 relative z-10 transition-all duration-300 hover:shadow-deepEmerald/5">
         <div className="text-center space-y-3">
           <div className="w-16 h-16 mx-auto rounded-2xl bg-deepEmerald flex items-center justify-center font-serif text-3xl font-bold text-softLinen shadow-lg shadow-deepEmerald/20 border border-emerald-500/20">
             LF
           </div>
           <div>
             <h1 className="text-2xl font-serif font-bold text-softLinen tracking-wide">
-              {mode === 'login' ? 'Welcome to LeadFlow' : 'Create Organization Workspace'}
+              {mode === 'login' ? 'Welcome to LeadFlow' : mode === 'signup' ? 'Create Organization Workspace' : 'Reset Password'}
             </h1>
             <p className="text-xs text-steelGray">
               {mode === 'login'
-                ? 'Enter your details to access your secure CRM workspace'
-                : 'Set up your company CRM workspace and admin account'}
+                ? 'Enter your Email ID or Employee ID to access your workspace'
+                : mode === 'signup'
+                ? 'Set up your company CRM workspace and admin account'
+                : 'Enter your registered Email / Employee ID to update password'}
             </p>
           </div>
         </div>
 
-        {/* Tab Toggle: Sign In vs Sign Up */}
-        <div className="grid grid-cols-2 p-1 bg-black/40 border border-platinumSilver/10 rounded-xl text-xs font-semibold">
+        {/* Tab Toggle: Sign In vs Sign Up vs Forgot */}
+        {mode !== 'forgot' ? (
+          <div className="grid grid-cols-2 p-1 bg-black/40 border border-platinumSilver/10 rounded-xl text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => { setMode('login'); setError(null); setSuccessMsg(null); }}
+              className={`py-2 rounded-lg transition-all text-center ${
+                mode === 'login' ? 'bg-deepEmerald text-white shadow-md' : 'text-steelGray hover:text-white'
+              }`}
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              onClick={() => { setMode('signup'); setError(null); setSuccessMsg(null); }}
+              className={`py-2 rounded-lg transition-all text-center ${
+                mode === 'signup' ? 'bg-deepEmerald text-white shadow-md' : 'text-steelGray hover:text-white'
+              }`}
+            >
+              Sign Up (New Org)
+            </button>
+          </div>
+        ) : (
           <button
             type="button"
-            onClick={() => { setMode('login'); setError(null); }}
-            className={`py-2 rounded-lg transition-all text-center ${
-              mode === 'login' ? 'bg-deepEmerald text-white shadow-md' : 'text-steelGray hover:text-white'
-            }`}
+            onClick={() => { setMode('login'); setError(null); setSuccessMsg(null); }}
+            className="flex items-center space-x-1.5 text-xs text-emerald-400 hover:text-emerald-300 font-semibold transition-colors cursor-pointer"
           >
-            Sign In
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to Sign In</span>
           </button>
-          <button
-            type="button"
-            onClick={() => { setMode('signup'); setError(null); }}
-            className={`py-2 rounded-lg transition-all text-center ${
-              mode === 'signup' ? 'bg-deepEmerald text-white shadow-md' : 'text-steelGray hover:text-white'
-            }`}
-          >
-            Sign Up (New Org)
-          </button>
-        </div>
+        )}
+
+        {successMsg && (
+          <div className="p-4 bg-emerald-950/40 border border-emerald-500/30 rounded-2xl flex items-start space-x-3 text-emerald-300">
+            <CheckCircle className="w-5 h-5 shrink-0 mt-0.5" />
+            <div className="text-xs font-semibold leading-relaxed">{successMsg}</div>
+          </div>
+        )}
 
         {error && (
           <div className="p-4 bg-red-950/20 border border-red-500/20 rounded-2xl flex items-start space-x-3 text-red-200">
@@ -105,74 +158,140 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-5">
-          {mode === 'signup' && (
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {mode === 'forgot' ? (
+            <>
+              <div className="space-y-2">
+                <label className="text-[10px] font-mono font-semibold uppercase tracking-widest text-steelGray block">
+                  Email ID / Employee ID
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={forgotIdentifier}
+                  onChange={(e) => setForgotIdentifier(e.target.value)}
+                  placeholder="e.g. admin@isbm.com or EMP-001"
+                  className="w-full bg-black/30 border border-platinumSilver/10 focus:border-deepEmerald focus:ring-1 focus:ring-deepEmerald outline-none rounded-xl py-3.5 px-4 text-sm text-softLinen placeholder:text-steelGray/50 transition-all"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-[10px] font-mono font-semibold uppercase tracking-widest text-steelGray block">
+                  New Password (Min 6 characters)
+                </label>
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={forgotNewPassword}
+                  onChange={(e) => setForgotNewPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full bg-black/30 border border-platinumSilver/10 focus:border-deepEmerald focus:ring-1 focus:ring-deepEmerald outline-none rounded-xl py-3.5 px-4 text-sm text-softLinen placeholder:text-steelGray/50 transition-all"
+                />
+              </div>
+            </>
+          ) : mode === 'signup' ? (
             <>
               <div className="space-y-2">
                 <label className="text-[10px] font-mono font-semibold uppercase tracking-widest text-steelGray block">
                   Company / Organization Name
                 </label>
-                <div className="relative">
-                  <input
-                    type="text"
-                    required
-                    value={orgName}
-                    onChange={(e) => setOrgName(e.target.value)}
-                    placeholder="e.g. Acme Corp"
-                    className="w-full bg-black/30 border border-platinumSilver/10 focus:border-deepEmerald focus:ring-1 focus:ring-deepEmerald outline-none rounded-xl py-3.5 px-4 text-sm text-softLinen placeholder:text-steelGray/50 transition-all"
-                  />
-                </div>
+                <input
+                  type="text"
+                  required
+                  value={orgName}
+                  onChange={(e) => setOrgName(e.target.value)}
+                  placeholder="e.g. ISBM University"
+                  className="w-full bg-black/30 border border-platinumSilver/10 focus:border-deepEmerald focus:ring-1 focus:ring-deepEmerald outline-none rounded-xl py-3.5 px-4 text-sm text-softLinen placeholder:text-steelGray/50 transition-all"
+                />
               </div>
 
               <div className="space-y-2">
                 <label className="text-[10px] font-mono font-semibold uppercase tracking-widest text-steelGray block">
-                  Full Name (Admin)
+                  Full Name (Founder / Admin)
                 </label>
-                <div className="relative">
-                  <input
-                    type="text"
-                    required
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="e.g. Rahul Sharma"
-                    className="w-full bg-black/30 border border-platinumSilver/10 focus:border-deepEmerald focus:ring-1 focus:ring-deepEmerald outline-none rounded-xl py-3.5 px-4 text-sm text-softLinen placeholder:text-steelGray/50 transition-all"
-                  />
-                </div>
+                <input
+                  type="text"
+                  required
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="e.g. Ram"
+                  className="w-full bg-black/30 border border-platinumSilver/10 focus:border-deepEmerald focus:ring-1 focus:ring-deepEmerald outline-none rounded-xl py-3.5 px-4 text-sm text-softLinen placeholder:text-steelGray/50 transition-all"
+                />
               </div>
-            </>
-          )}
 
-          {!mfaRequired ? (
-            <>
               <div className="space-y-2">
-                <label className="text-[10px] font-mono font-semibold uppercase tracking-widest text-steelGray block">Employee ID</label>
-                <div className="relative">
-                  <input
-                    type="text"
-                    required
-                    value={employeeId}
-                    onChange={(e) => setEmployeeId(e.target.value)}
-                    placeholder="e.g. EMP-001"
-                    className="w-full bg-black/30 border border-platinumSilver/10 focus:border-deepEmerald focus:ring-1 focus:ring-deepEmerald outline-none rounded-xl py-3.5 px-4 text-sm text-softLinen placeholder:text-steelGray/50 transition-all"
-                  />
-                </div>
+                <label className="text-[10px] font-mono font-semibold uppercase tracking-widest text-steelGray block">
+                  Admin Email ID / Employee ID
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={employeeId}
+                  onChange={(e) => setEmployeeId(e.target.value)}
+                  placeholder="e.g. admin@isbm.com or EMP-1083"
+                  className="w-full bg-black/30 border border-platinumSilver/10 focus:border-deepEmerald focus:ring-1 focus:ring-deepEmerald outline-none rounded-xl py-3.5 px-4 text-sm text-softLinen placeholder:text-steelGray/50 transition-all"
+                />
               </div>
 
               <div className="space-y-2">
                 <label className="text-[10px] font-mono font-semibold uppercase tracking-widest text-steelGray block">Password</label>
-                <div className="relative">
-                  <input
-                    type="password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="w-full bg-black/30 border border-platinumSilver/10 focus:border-deepEmerald focus:ring-1 focus:ring-deepEmerald outline-none rounded-xl py-3.5 px-4 text-sm text-softLinen placeholder:text-steelGray/50 transition-all"
-                  />
-                </div>
+                <input
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full bg-black/30 border border-platinumSilver/10 focus:border-deepEmerald focus:ring-1 focus:ring-deepEmerald outline-none rounded-xl py-3.5 px-4 text-sm text-softLinen placeholder:text-steelGray/50 transition-all"
+                />
               </div>
             </>
           ) : (
+            <>
+              <div className="space-y-2">
+                <label className="text-[10px] font-mono font-semibold uppercase tracking-widest text-steelGray block">
+                  Email ID / Employee ID
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={employeeId}
+                  onChange={(e) => setEmployeeId(e.target.value)}
+                  placeholder="e.g. admin@isbm.com or EMP-001"
+                  className="w-full bg-black/30 border border-platinumSilver/10 focus:border-deepEmerald focus:ring-1 focus:ring-deepEmerald outline-none rounded-xl py-3.5 px-4 text-sm text-softLinen placeholder:text-steelGray/50 transition-all"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-[10px] font-mono font-semibold uppercase tracking-widest text-steelGray block">Password</label>
+                  <button
+                    type="button"
+                    onClick={() => { setMode('forgot'); setError(null); setSuccessMsg(null); }}
+                    className="text-[10px] font-mono text-emerald-400 hover:text-emerald-300 font-semibold cursor-pointer underline underline-offset-2"
+                  >
+                    Forgot Password?
+                  </button>
+                </div>
+                <input
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full bg-black/30 border border-platinumSilver/10 focus:border-deepEmerald focus:ring-1 focus:ring-deepEmerald outline-none rounded-xl py-3.5 px-4 text-sm text-softLinen placeholder:text-steelGray/50 transition-all"
+                />
+              </div>
+
+              {/* Demo Credential Helper Hint */}
+              <div className="p-2.5 bg-black/30 border border-platinumSilver/5 rounded-xl text-[10px] text-steelGray font-mono flex items-center justify-between">
+                <span>Demo Password for EMP-001:</span>
+                <code className="text-emerald-400 font-bold bg-emerald-950/40 px-2 py-0.5 rounded border border-emerald-500/20">password123</code>
+              </div>
+            </>
+          )}
+
+          {mfaRequired && mode === 'login' && (
             <div className="space-y-4 animate-fade-in">
               <div className="p-4 bg-deepEmerald/5 border border-deepEmerald/20 rounded-2xl flex items-start space-x-3 text-emerald-300">
                 <KeyRound className="w-5 h-5 shrink-0 mt-0.5" />
@@ -204,6 +323,11 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
           >
             {loading ? (
               <Loader2 className="w-4 h-4 animate-spin" />
+            ) : mode === 'forgot' ? (
+              <>
+                <span>Update Password & Return to Login</span>
+                <KeyRound className="w-4 h-4" />
+              </>
             ) : mode === 'signup' ? (
               <>
                 <span>Register Workspace & Sign In</span>
