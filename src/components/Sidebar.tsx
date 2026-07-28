@@ -82,8 +82,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
           LF
         </div>
         <div>
-          <h1 className="text-xl font-serif font-bold text-softLinen leading-none">Lead Flow</h1>
-          <span className="text-[10px] text-steelGray tracking-widest font-semibold uppercase">Tenant Workspace</span>
+          <h1 className="text-xl font-serif font-bold text-softLinen leading-none">LeadFlow</h1>
+          <span className="text-[9px] text-emerald-400 tracking-wider font-mono font-semibold block mt-0.5">by Ramansh Ventures</span>
         </div>
       </div>
 

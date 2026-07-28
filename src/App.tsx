@@ -308,8 +308,8 @@ function App() {
               LF
             </div>
             <div>
-              <h1 className="text-xl font-serif font-bold text-softLinen leading-none">Lead Flow</h1>
-              <span className="text-[10px] text-steelGray tracking-widest font-semibold uppercase">Platform Owner</span>
+              <h1 className="text-xl font-serif font-bold text-softLinen leading-none">LeadFlow</h1>
+              <span className="text-[9px] text-emerald-400 tracking-wider font-mono font-semibold block mt-0.5">by Ramansh Ventures</span>
             </div>
           </div>
 
@@ -426,7 +426,7 @@ function App() {
               <div className="flex items-center space-x-2">
                 <ShieldCheck className="w-5 h-5 text-deepEmerald" />
                 <span className="text-xs font-mono font-bold text-deepCharcoal uppercase tracking-wider">
-                  Secure Workspace: {db.getTenants().find(t => t.id === currentUser.tenant_id)?.name || 'Apex Global Solutions'}
+                  Secure Workspace: {db.getTenants().find(t => t.id === currentUser.tenant_id)?.name || 'Ramansh Ventures'}
                 </span>
               </div>
             </header>

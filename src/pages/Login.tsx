@@ -99,7 +99,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
           </div>
           <div>
             <h1 className="text-2xl font-serif font-bold text-softLinen tracking-wide">
-              {mode === 'login' ? 'Welcome to LeadFlow' : mode === 'signup' ? 'Create Organization Workspace' : 'Reset Password'}
+              {mode === 'login' ? 'LeadFlow by Ramansh Ventures' : mode === 'signup' ? 'Create Organization Workspace' : 'Reset Password'}
             </h1>
             <p className="text-xs text-steelGray">
               {mode === 'login'
