@@ -730,3 +730,27 @@ export const addKnowledgeAsync = async (item: {
   return data;
 };
 
+export const updateUserProfileAsync = async (
+  userId: string,
+  payload: {
+    full_name?: string;
+    caller_id?: string;
+    dob?: string;
+    doj?: string;
+    photo?: string;
+  }
+) => {
+  const res = await authenticatedFetch(`${API_BASE_URL}/api/users/${userId}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+  if (data && data.user) {
+    const currentUsers = db.getUsers();
+    const nextUsers = currentUsers.map(u => u.id === userId ? { ...u, ...data.user } : u);
+    db.setUsers(nextUsers);
+  }
+  return data;
+};
+

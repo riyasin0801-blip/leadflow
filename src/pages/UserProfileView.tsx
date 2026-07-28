@@ -13,9 +13,10 @@ import {
   SUBSCRIPTION_TIERS,
   logAudit,
   exportCompliancePackageAsync,
-  adminResetUserPasswordAsync
+  adminResetUserPasswordAsync,
+  updateUserProfileAsync
 } from '../db/base44BaaS';
-import { Calendar, Heart, UserMinus, ShieldAlert, Settings, Users, Key, Plus, Trash2, Building, ArrowUpCircle, Download } from 'lucide-react';
+import { Calendar, Heart, UserMinus, ShieldAlert, Settings, Users, Key, Plus, Trash2, Building, ArrowUpCircle, Download, Edit2, Lock, Save } from 'lucide-react';
 
 interface UserProfileViewProps {
   currentUser: UserProfile;
@@ -52,6 +53,58 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
       }
     } catch (err: any) {
       setAdminResetMsg({ type: 'error', text: err.message || 'Failed to reset password.' });
+    }
+  };
+
+  // Profile Editing states
+  const [isEditingProfile, setIsEditingProfile] = useState<boolean>(false);
+  const [editFullName, setEditFullName] = useState<string>(selectedUser.full_name);
+  const [editCallerId, setEditCallerId] = useState<string>(selectedUser.caller_id || '');
+  const [editDob, setEditDob] = useState<string>(selectedUser.dob ? new Date(selectedUser.dob).toISOString().split('T')[0] : '');
+  const [editDoj, setEditDoj] = useState<string>(selectedUser.doj ? new Date(selectedUser.doj).toISOString().split('T')[0] : '');
+  const [editPhoto, setEditPhoto] = useState<string>(selectedUser.photo || '');
+  const [profileEditMsg, setProfileEditMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [isSavingProfile, setIsSavingProfile] = useState<boolean>(false);
+
+  useEffect(() => {
+    setEditFullName(selectedUser.full_name);
+    setEditCallerId(selectedUser.caller_id || '');
+    setEditDob(selectedUser.dob ? new Date(selectedUser.dob).toISOString().split('T')[0] : '');
+    setEditDoj(selectedUser.doj ? new Date(selectedUser.doj).toISOString().split('T')[0] : '');
+    setEditPhoto(selectedUser.photo || '');
+  }, [selectedUser]);
+
+  const handleProfileEditSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setProfileEditMsg(null);
+    setIsSavingProfile(true);
+
+    try {
+      const res = await updateUserProfileAsync(selectedUser.id, {
+        full_name: editFullName,
+        caller_id: editCallerId,
+        dob: editDob,
+        doj: editDoj,
+        photo: editPhoto
+      });
+
+      if (res.error) {
+        setProfileEditMsg({ type: 'error', text: res.error });
+      } else {
+        setProfileEditMsg({ type: 'success', text: 'Profile details updated successfully!' });
+        if (res.user) {
+          setSelectedUser(res.user);
+        }
+        refreshData();
+        setTimeout(() => {
+          setIsEditingProfile(false);
+          setProfileEditMsg(null);
+        }, 2000);
+      }
+    } catch (err: any) {
+      setProfileEditMsg({ type: 'error', text: err.message || 'Failed to update profile.' });
+    } finally {
+      setIsSavingProfile(false);
     }
   };
 
@@ -402,56 +455,188 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
               <h3 className="text-base font-serif font-bold text-midnightOnyx">
                 360° Employee Details
               </h3>
-              <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
-                selectedUser.status === 'active' 
-                  ? 'bg-emerald-50 text-deepEmerald border border-emerald-200' 
-                  : selectedUser.status === 'resigned' 
-                  ? 'bg-red-50 text-red-700 border border-red-200' 
-                  : 'bg-amber-50 text-amber-700 border border-amber-200'
+              <div className="flex items-center space-x-2">
+                {(selectedUser.id === currentUser.id || isAdminOrCEO) && (
+                  <button
+                    type="button"
+                    onClick={() => { setIsEditingProfile(!isEditingProfile); setProfileEditMsg(null); }}
+                    className="px-2.5 py-1 bg-deepCharcoal text-softLinen hover:bg-black rounded-lg text-[11px] font-bold transition-all flex items-center space-x-1 cursor-pointer"
+                  >
+                    <Edit2 className="w-3 h-3 text-emerald-400" />
+                    <span>{isEditingProfile ? 'Cancel Edit' : 'Edit Profile'}</span>
+                  </button>
+                )}
+                <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                  selectedUser.status === 'active' 
+                    ? 'bg-emerald-50 text-deepEmerald border border-emerald-200' 
+                    : selectedUser.status === 'resigned' 
+                    ? 'bg-red-50 text-red-700 border border-red-200' 
+                    : 'bg-amber-50 text-amber-700 border border-amber-200'
+                }`}>
+                  {selectedUser.status}
+                </span>
+              </div>
+            </div>
+
+            {profileEditMsg && (
+              <div className={`p-3 rounded-xl text-xs font-bold font-mono leading-relaxed ${
+                profileEditMsg.type === 'success' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-red-50 text-red-800 border border-red-200'
               }`}>
-                {selectedUser.status}
-              </span>
-            </div>
+                {profileEditMsg.text}
+              </div>
+            )}
 
-            <div className="flex items-center space-x-4">
-              <img 
-                src={selectedUser.photo} 
-                alt={selectedUser.full_name} 
-                className="w-16 h-16 rounded-full object-cover ring-2 ring-platinumSilver"
-              />
-              <div>
-                <h4 className="text-lg font-serif font-bold text-midnightOnyx leading-tight">
-                  {selectedUser.full_name}
-                </h4>
-                <p className="text-xs text-steelGray font-semibold mt-0.5">{getRoleCustomName(currentUser.tenant_id, selectedUser.role)}</p>
-                <p className="text-[10px] font-mono text-deepImperialBlue bg-blue-50 px-2 py-0.5 rounded mt-1.5 w-max font-bold">
-                  {selectedUser.employee_id}
-                </p>
-              </div>
-            </div>
+            {!isEditingProfile ? (
+              <>
+                <div className="flex items-center space-x-4">
+                  <img 
+                    src={selectedUser.photo} 
+                    alt={selectedUser.full_name} 
+                    className="w-16 h-16 rounded-full object-cover ring-2 ring-platinumSilver"
+                  />
+                  <div>
+                    <h4 className="text-lg font-serif font-bold text-midnightOnyx leading-tight">
+                      {selectedUser.full_name}
+                    </h4>
+                    <p className="text-xs text-steelGray font-semibold mt-0.5">{getRoleCustomName(currentUser.tenant_id, selectedUser.role)}</p>
+                    <p className="text-[10px] font-mono text-deepImperialBlue bg-blue-50 px-2 py-0.5 rounded mt-1.5 w-max font-bold flex items-center gap-1">
+                      <Lock className="w-2.5 h-2.5 text-steelGray" />
+                      <span>{selectedUser.employee_id}</span>
+                    </p>
+                  </div>
+                </div>
 
-            <div className="grid grid-cols-2 gap-4 text-xs">
-              <div className="bg-softLinen p-3 rounded-lg border border-platinumSilver/40">
-                <span className="text-[9px] text-steelGray block font-semibold uppercase tracking-wider font-bold">Date of Birth</span>
-                <span className="font-medium text-deepCharcoal flex items-center gap-1 mt-1 font-semibold">
-                  <Heart className="w-3.5 h-3.5 text-red-400" />
-                  {new Date(selectedUser.dob).toLocaleDateString()}
-                </span>
-              </div>
-              <div className="bg-softLinen p-3 rounded-lg border border-platinumSilver/40">
-                <span className="text-[9px] text-steelGray block font-semibold uppercase tracking-wider font-bold">Date of Joining</span>
-                <span className="font-medium text-deepCharcoal flex items-center gap-1 mt-1 font-semibold">
-                  <Calendar className="w-3.5 h-3.5 text-blue-400" />
-                  {new Date(selectedUser.doj).toLocaleDateString()}
-                </span>
-              </div>
-              <div className="bg-softLinen p-3 rounded-lg border border-platinumSilver/40 col-span-2">
-                <span className="text-[9px] text-steelGray block font-semibold uppercase tracking-wider font-bold">Official Caller ID</span>
-                <span className="font-mono text-deepCharcoal mt-1 block font-bold">
-                  {selectedUser.caller_id}
-                </span>
-              </div>
-            </div>
+                <div className="grid grid-cols-2 gap-4 text-xs">
+                  <div className="bg-softLinen p-3 rounded-lg border border-platinumSilver/40">
+                    <span className="text-[9px] text-steelGray block font-semibold uppercase tracking-wider font-bold">Date of Birth</span>
+                    <span className="font-medium text-deepCharcoal flex items-center gap-1 mt-1 font-semibold">
+                      <Heart className="w-3.5 h-3.5 text-red-400" />
+                      {new Date(selectedUser.dob).toLocaleDateString()}
+                    </span>
+                  </div>
+                  <div className="bg-softLinen p-3 rounded-lg border border-platinumSilver/40">
+                    <span className="text-[9px] text-steelGray block font-semibold uppercase tracking-wider font-bold">Date of Joining</span>
+                    <span className="font-medium text-deepCharcoal flex items-center gap-1 mt-1 font-semibold">
+                      <Calendar className="w-3.5 h-3.5 text-blue-400" />
+                      {new Date(selectedUser.doj).toLocaleDateString()}
+                    </span>
+                  </div>
+                  <div className="bg-softLinen p-3 rounded-lg border border-platinumSilver/40 col-span-2">
+                    <span className="text-[9px] text-steelGray block font-semibold uppercase tracking-wider font-bold">Official Caller ID</span>
+                    <span className="font-mono text-deepCharcoal mt-1 block font-bold">
+                      {selectedUser.caller_id}
+                    </span>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <form onSubmit={handleProfileEditSubmit} className="space-y-4 bg-slate-50 border border-platinumSilver rounded-xl p-4 animate-fade-in">
+                <div className="p-2.5 bg-amber-50 border border-amber-200 rounded-lg text-[10px] font-mono text-amber-800 font-bold flex items-center gap-1.5">
+                  <Lock className="w-3.5 h-3.5 shrink-0 text-amber-600" />
+                  <span>Immutable Identity: Employee ID & Org Email given by tenant admin cannot be altered.</span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 text-xs">
+                  <div className="space-y-1 col-span-2">
+                    <label className="text-[10px] font-bold text-steelGray uppercase tracking-wider">Full Name</label>
+                    <input
+                      type="text"
+                      required
+                      value={editFullName}
+                      onChange={(e) => setEditFullName(e.target.value)}
+                      className="w-full bg-white border border-platinumSilver rounded-lg p-2 focus:ring-1 focus:ring-deepEmerald outline-none font-medium"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-bold text-steelGray uppercase tracking-wider flex items-center gap-1">
+                      <Lock className="w-2.5 h-2.5 text-amber-600" /> Employee ID
+                    </label>
+                    <input
+                      type="text"
+                      disabled
+                      value={selectedUser.employee_id}
+                      className="w-full bg-slate-100 border border-platinumSilver rounded-lg p-2 font-mono text-steelGray cursor-not-allowed font-bold"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-bold text-steelGray uppercase tracking-wider flex items-center gap-1">
+                      <Lock className="w-2.5 h-2.5 text-amber-600" /> Org Email ID
+                    </label>
+                    <input
+                      type="text"
+                      disabled
+                      value={currentTenant.admin_email || `${selectedUser.employee_id.toLowerCase()}@organization.com`}
+                      className="w-full bg-slate-100 border border-platinumSilver rounded-lg p-2 font-mono text-steelGray cursor-not-allowed font-bold truncate"
+                    />
+                  </div>
+
+                  <div className="space-y-1 col-span-2">
+                    <label className="text-[10px] font-bold text-steelGray uppercase tracking-wider">Official Caller ID / Phone</label>
+                    <input
+                      type="text"
+                      required
+                      value={editCallerId}
+                      onChange={(e) => setEditCallerId(e.target.value)}
+                      placeholder="+91 98765 43210"
+                      className="w-full bg-white border border-platinumSilver rounded-lg p-2 font-mono focus:ring-1 focus:ring-deepEmerald outline-none"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-bold text-steelGray uppercase tracking-wider">Date of Birth</label>
+                    <input
+                      type="date"
+                      required
+                      value={editDob}
+                      onChange={(e) => setEditDob(e.target.value)}
+                      className="w-full bg-white border border-platinumSilver rounded-lg p-2 focus:ring-1 focus:ring-deepEmerald outline-none"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-bold text-steelGray uppercase tracking-wider">Date of Joining</label>
+                    <input
+                      type="date"
+                      required
+                      value={editDoj}
+                      onChange={(e) => setEditDoj(e.target.value)}
+                      className="w-full bg-white border border-platinumSilver rounded-lg p-2 focus:ring-1 focus:ring-deepEmerald outline-none"
+                    />
+                  </div>
+
+                  <div className="space-y-1 col-span-2">
+                    <label className="text-[10px] font-bold text-steelGray uppercase tracking-wider">Profile Photo URL</label>
+                    <input
+                      type="url"
+                      value={editPhoto}
+                      onChange={(e) => setEditPhoto(e.target.value)}
+                      placeholder="https://..."
+                      className="w-full bg-white border border-platinumSilver rounded-lg p-2 focus:ring-1 focus:ring-deepEmerald outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex space-x-2 pt-2">
+                  <button
+                    type="submit"
+                    disabled={isSavingProfile}
+                    className="flex-1 py-2.5 bg-deepEmerald hover:bg-emerald-900 disabled:opacity-50 text-white rounded-lg text-xs font-bold transition-all shadow flex items-center justify-center space-x-1.5 cursor-pointer"
+                  >
+                    <Save className="w-3.5 h-3.5 text-emerald-300" />
+                    <span>{isSavingProfile ? 'Saving...' : 'Save Profile Changes'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setIsEditingProfile(false); setProfileEditMsg(null); }}
+                    className="px-3 py-2.5 bg-white border border-platinumSilver rounded-lg text-xs font-semibold hover:bg-slate-100 transition-colors cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            )}
 
             <div className="bg-slate-50 border border-platinumSilver rounded-xl p-4 space-y-2">
               <span className="block text-[10px] font-bold text-steelGray uppercase tracking-wider">

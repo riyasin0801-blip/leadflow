@@ -870,6 +870,46 @@ app.post('/api/users', authenticateToken, requireRoleTier(4), async (req: any, r
   }
 });
 
+// 4c. PUT /api/users/:id (Edit profile details — Employee ID & Email are immutable!)
+app.put('/api/users/:id', authenticateToken, async (req: any, res) => {
+  const { id } = req.params;
+  const { full_name, caller_id, dob, doj, photo } = req.body;
+  const tenant_id = req.user.tenantId;
+
+  // Verify permission: User editing own profile or Admin/CEO
+  if (req.user.userId !== id && req.user.role !== 'Super Admin') {
+    const requesterRes = await queryWithTenant(tenant_id, 'SELECT role FROM users WHERE id = $1 AND tenant_id = $2', [req.user.userId, tenant_id]);
+    const requesterRole = requesterRes.rows[0]?.role || '';
+    if (!requesterRole.includes('admin') && !requesterRole.includes('ceo') && !requesterRole.includes('founder')) {
+      return res.status(403).json({ error: 'You do not have permission to edit another employee profile.' });
+    }
+  }
+
+  try {
+    // NOTE: employee_id and email are intentionally excluded to enforce organization identity immutability!
+    await queryWithTenant(
+      tenant_id,
+      `UPDATE users
+       SET full_name = COALESCE($1, full_name),
+           caller_id = COALESCE($2, caller_id),
+           dob = COALESCE($3, dob),
+           doj = COALESCE($4, doj),
+           photo = COALESCE($5, photo)
+       WHERE id = $6 AND tenant_id = $7 AND is_deleted = false`,
+      [full_name, caller_id, dob, doj, photo, id, tenant_id]
+    );
+
+    const updatedUserRes = await queryWithTenant(tenant_id, 'SELECT * FROM users WHERE id = $1 AND tenant_id = $2', [id, tenant_id]);
+    const updatedUser = updatedUserRes.rows[0];
+    delete updatedUser.password_hash;
+    delete updatedUser.mfa_secret;
+
+    res.json({ success: true, user: updatedUser, message: 'Profile updated successfully!' });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // Helper: Evaluate permission actions on server
 const getPermissionsByTier = (tier: number) => {
   const matrix = {
