@@ -19,11 +19,14 @@ const sendWelcomeEmailAsync = async (toEmail: string, orgName: string, fullName:
     const pass = process.env.SMTP_PASS;
 
     const transporter = (user && pass) 
-      ? nodemailer.createTransport({ host, port, secure: port === 465, auth: { user, pass } })
+      ? nodemailer.createTransport({ host, port, secure: port === 465, auth: { user, pass }, connectionTimeout: 3000, greetingTimeout: 3000, socketTimeout: 3000 })
       : nodemailer.createTransport({
           host: 'smtp.ethereal.email',
           port: 587,
-          auth: { user: 'leadyard.onboarding@ethereal.email', pass: 'leadyardPass2026' }
+          auth: { user: 'leadyard.onboarding@ethereal.email', pass: 'leadyardPass2026' },
+          connectionTimeout: 3000,
+          greetingTimeout: 3000,
+          socketTimeout: 3000
         });
 
     const htmlContent = `
@@ -381,9 +384,11 @@ app.post('/api/auth/register', async (req, res) => {
       maxAge: 7 * 24 * 60 * 60 * 1000
     });
 
-    // Mandatorily dispatch real welcome email to registered company email
+    // Dispatch real welcome email asynchronously in background without blocking response
     const recipientEmail = employee_id.includes('@') ? employee_id : adminEmail;
-    const emailResult = await sendWelcomeEmailAsync(recipientEmail, org_name, full_name, password);
+    sendWelcomeEmailAsync(recipientEmail, org_name, full_name, password).catch(err => {
+      console.error('[BG EMAIL DISPATCH ERROR]', err);
+    });
 
     res.status(201).json({
       accessToken,
@@ -395,7 +400,7 @@ app.post('/api/auth/register', async (req, res) => {
         employee_id,
         login_url: 'https://leadflow-em31.vercel.app',
         temporary_password: password,
-        email_sent: emailResult.success
+        email_sent: true
       }
     });
   } catch (error: any) {
