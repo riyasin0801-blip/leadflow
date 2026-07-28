@@ -5,6 +5,7 @@ import {
   type OrgNode, 
   type CustomFieldSchema,
   type TenantRole,
+  type Tenant,
   db, 
   triggerOffboardingKillSwitch, 
   getOrgChartTree, 
@@ -61,7 +62,31 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
 
   // Workspace settings states
   const [tenants, setTenants] = useState(() => db.getTenants());
-  const currentTenant = tenants.find(t => t.id === currentUser.tenant_id) || tenants[0];
+  const fallbackTenant: Tenant = {
+    id: currentUser.tenant_id || 'tenant-1',
+    name: 'Ramansh Ventures',
+    admin_email: 'admin@ramansh.com',
+    status: 'active',
+    currency: '₹',
+    region: 'IN',
+    office_lat: 12.9716,
+    office_lng: 77.5946,
+    vertical: 'education',
+    subscriptionTier: 'Enterprise',
+    billingStatus: 'paid',
+    paymentHistory: [],
+    customFields: [],
+    roles: [
+      { id: 'role-ceo', name: 'Chancellor / CEO', tier: 1, reportingToRoleId: null },
+      { id: 'role-bhead', name: 'Business Head / Dean', tier: 3, reportingToRoleId: 'role-ceo' },
+      { id: 'role-admin', name: 'Admin Head', tier: 4, reportingToRoleId: 'role-bhead' },
+      { id: 'role-hr', name: 'HR Lead', tier: 5, reportingToRoleId: 'role-admin' },
+      { id: 'role-mgr', name: 'Manager / HOD', tier: 6, reportingToRoleId: 'role-admin' },
+      { id: 'role-tlead', name: 'Team Leader', tier: 7, reportingToRoleId: 'role-mgr' },
+      { id: 'role-exec', name: 'Admissions Counselor', tier: 8, reportingToRoleId: 'role-tlead' },
+    ]
+  };
+  const currentTenant: Tenant = tenants.find(t => t.id === currentUser.tenant_id) || tenants[0] || fallbackTenant;
   
   // Custom Field Form states
   const [newFieldLabel, setNewFieldLabel] = useState('');
@@ -69,16 +94,24 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
   const [newFieldOptions, setNewFieldOptions] = useState('');
 
   // Dynamic roles state loaded from tenant model
-  const [roles, setRoles] = useState<TenantRole[]>(() => currentTenant.roles || []);
+  const [roles, setRoles] = useState<TenantRole[]>(() => currentTenant.roles || fallbackTenant.roles);
 
   const users = db.getUsers().filter(u => u.tenant_id === currentUser.tenant_id);
   const activeExcs = users.filter(u => u.role === 'Executive' && u.status === 'active' && u.id !== selectedUser.id);
 
   useEffect(() => {
+    const loadedTenants = db.getTenants();
+    if (loadedTenants.length > 0) {
+      setTenants(loadedTenants);
+      const found = loadedTenants.find(t => t.id === currentUser.tenant_id) || loadedTenants[0];
+      if (found && found.roles) {
+        setRoles(found.roles);
+      }
+    }
     setOrgTree(getOrgChartTree(currentUser.tenant_id));
     const updated = db.getUsers().find(u => u.id === selectedUser.id);
     if (updated) setSelectedUser(updated);
-  }, [selectedUser.id, currentUser.tenant_id]);
+  }, [currentUser.tenant_id, selectedUser.id]);
 
   const handleKillSwitchTrigger = (e: React.FormEvent) => {
     e.preventDefault();
@@ -151,7 +184,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
   const handleDeleteCustomField = (fieldId: string) => {
     const updatedTenant = {
       ...currentTenant,
-      customFields: currentTenant.customFields.filter(f => f.id !== fieldId)
+      customFields: currentTenant.customFields.filter((f: CustomFieldSchema) => f.id !== fieldId)
     };
 
     const nextTenants = tenants.map(t => t.id === currentTenant.id ? updatedTenant : t);
@@ -660,7 +693,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
               <span className="text-[10px] font-bold text-midnightOnyx uppercase tracking-wider">Existing Dynamic Fields</span>
               {currentTenant.customFields.length > 0 ? (
                 <div className="divide-y divide-platinumSilver border border-platinumSilver rounded-xl overflow-hidden text-xs">
-                  {currentTenant.customFields.map(field => (
+                  {currentTenant.customFields.map((field: CustomFieldSchema) => (
                     <div key={field.id} className="p-3 bg-white flex justify-between items-center">
                       <div>
                         <p className="font-bold text-midnightOnyx">{field.label}</p>
