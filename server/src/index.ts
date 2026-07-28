@@ -342,7 +342,7 @@ app.post('/api/auth/mfa/setup', authenticateToken, async (req: any, res) => {
     const user = userRes.rows[0];
 
     const secret = generateTOTPSecret();
-    const otpauthUrl = `otpauth://totp/LeadFlow:${user.employee_id}?secret=${secret}&issuer=LeadFlow`;
+    const otpauthUrl = `otpauth://totp/LeadYard:${user.employee_id}?secret=${secret}&issuer=LeadYard`;
 
     // Save temporary secret to user record
     await queryAuth('UPDATE users SET mfa_secret = $1 WHERE id = $2', [secret, user_id]);

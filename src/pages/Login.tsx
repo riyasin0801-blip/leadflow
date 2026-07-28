@@ -95,11 +95,11 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
       <div className="w-full max-w-md bg-deepCharcoal/40 backdrop-blur-xl border border-platinumSilver/10 rounded-[32px] shadow-2xl p-10 space-y-7 relative z-10 transition-all duration-300 hover:shadow-deepEmerald/5">
         <div className="text-center space-y-3">
           <div className="w-16 h-16 mx-auto rounded-2xl bg-deepEmerald flex items-center justify-center font-serif text-3xl font-bold text-softLinen shadow-lg shadow-deepEmerald/20 border border-emerald-500/20">
-            LF
+            LY
           </div>
           <div>
             <h1 className="text-2xl font-serif font-bold text-softLinen tracking-wide">
-              {mode === 'login' ? 'LeadFlow by Ramansh Ventures' : mode === 'signup' ? 'Create Organization Workspace' : 'Reset Password'}
+              {mode === 'login' ? 'LeadYard by Ramansh Ventures' : mode === 'signup' ? 'Create Organization Workspace' : 'Reset Password'}
             </h1>
             <p className="text-xs text-steelGray">
               {mode === 'login'

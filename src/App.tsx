@@ -250,7 +250,7 @@ function App() {
         <div className="w-full max-w-4xl bg-midnightOnyx border border-platinumSilver/10 rounded-3xl shadow-2xl p-8 space-y-6">
           <div className="flex justify-between items-center border-b border-platinumSilver/10 pb-4">
             <div>
-              <h1 className="text-xl font-serif font-bold text-softLinen">LeadFlow Developer Simulator Console</h1>
+              <h1 className="text-xl font-serif font-bold text-softLinen">LeadYard Developer Simulator Console</h1>
               <p className="text-xs text-steelGray">Development tools for testing RLS, switching user roles, and injecting webhook test data.</p>
             </div>
             <a 
@@ -305,10 +305,10 @@ function App() {
         <div className="w-64 bg-midnightOnyx text-white flex flex-col h-screen select-none border-r border-deepCharcoal">
           <div className="p-6 border-b border-deepCharcoal flex items-center space-x-3">
             <div className="w-8 h-8 rounded-lg bg-deepEmerald flex items-center justify-center font-serif text-lg font-bold text-softLinen shadow-md border border-emerald-500/20">
-              LF
+              LY
             </div>
             <div>
-              <h1 className="text-xl font-serif font-bold text-softLinen leading-none">LeadFlow</h1>
+              <h1 className="text-xl font-serif font-bold text-softLinen leading-none">LeadYard</h1>
               <span className="text-[9px] text-emerald-400 tracking-wider font-mono font-semibold block mt-0.5">by Ramansh Ventures</span>
             </div>
           </div>

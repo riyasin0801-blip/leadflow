@@ -32,9 +32,9 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
         <div className="min-h-screen bg-midnightOnyx text-white p-8 flex flex-col items-center justify-center font-sans">
           <div className="max-w-lg bg-deepCharcoal border border-red-500/20 p-8 rounded-3xl shadow-2xl space-y-4 text-center">
             <div className="w-12 h-12 mx-auto rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-400 font-bold text-lg">
-              LF
+              LY
             </div>
-            <h2 className="text-xl font-bold text-softLinen font-serif">LeadFlow Workspace Notice</h2>
+            <h2 className="text-xl font-bold text-softLinen font-serif">LeadYard Workspace Notice</h2>
             <p className="text-xs text-steelGray leading-relaxed">
               {this.state.error?.message || 'A transient error occurred while loading your workspace details.'}
             </p>
