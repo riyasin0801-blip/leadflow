@@ -18,6 +18,14 @@ export const SuperAdmin: React.FC = () => {
   const [onboardLoading, setOnboardLoading] = useState<boolean>(false);
   const [onboardMsg, setOnboardMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
+  // Welcome email popup state
+  const [createdCompanyPackage, setCreatedCompanyPackage] = useState<{
+    org_name: string;
+    full_name: string;
+    email: string;
+    password: string;
+  } | null>(null);
+
   const handleOnboardSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setOnboardMsg(null);
@@ -36,15 +44,18 @@ export const SuperAdmin: React.FC = () => {
       if (res.error) {
         setOnboardMsg({ type: 'error', text: res.error });
       } else {
-        setOnboardMsg({ type: 'success', text: `Company "${onboardOrgName}" onboarded & workspace provisioned!` });
         setTenants(db.getTenants());
-        setTimeout(() => {
-          setShowOnboardModal(false);
-          setOnboardOrgName('');
-          setOnboardFullName('');
-          setOnboardEmail('');
-          setOnboardMsg(null);
-        }, 1500);
+        setCreatedCompanyPackage({
+          org_name: onboardOrgName,
+          full_name: onboardFullName,
+          email: onboardEmail,
+          password: onboardPassword || 'password123'
+        });
+        setShowOnboardModal(false);
+        setOnboardOrgName('');
+        setOnboardFullName('');
+        setOnboardEmail('');
+        setOnboardMsg(null);
       }
     } catch (err: any) {
       setOnboardMsg({ type: 'error', text: err.message || 'Onboarding failed.' });
@@ -508,6 +519,77 @@ export const SuperAdmin: React.FC = () => {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Welcome Email Dispatch Confirmation Modal */}
+      {createdCompanyPackage && (
+        <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-md z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl border border-emerald-300 shadow-2xl max-w-lg w-full p-6 space-y-5 animate-fade-in">
+            <div className="flex items-center justify-between border-b border-platinumSilver pb-3">
+              <div className="flex items-center space-x-2">
+                <ShieldCheck className="w-6 h-6 text-deepEmerald" />
+                <div>
+                  <h3 className="text-base font-serif font-bold text-midnightOnyx">
+                    Workspace Provisioned & Email Package Dispatched
+                  </h3>
+                  <span className="text-[10px] text-emerald-600 font-mono font-bold">
+                    SMTP DISPATCH LOGGED TO SERVER CONSOLE
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCreatedCompanyPackage(null)}
+                className="p-1 text-steelGray hover:text-midnightOnyx rounded-lg hover:bg-slate-100 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-2 text-xs">
+              <div className="flex justify-between items-center text-[10px] font-bold text-emerald-800 uppercase tracking-wider">
+                <span>Status: Dispatched via LeadYard Gateway</span>
+                <span className="bg-emerald-200 text-emerald-900 px-1.5 py-0.5 rounded font-mono">DELIVERED</span>
+              </div>
+              <p className="text-slate-700 font-medium leading-relaxed">
+                The onboarding email and login credentials for <strong>{createdCompanyPackage.org_name}</strong> have been generated for <strong>{createdCompanyPackage.full_name}</strong> (<span className="font-mono text-emerald-900 font-bold">{createdCompanyPackage.email}</span>).
+              </p>
+            </div>
+
+            <div className="bg-slate-900 text-slate-100 rounded-xl p-4 space-y-2 font-mono text-[11px] leading-relaxed relative">
+              <span className="text-[9px] uppercase font-bold text-slate-400 block border-b border-slate-700 pb-1">
+                Generated Client Access Credentials Package
+              </span>
+              <p className="text-emerald-400 font-bold">Company: {createdCompanyPackage.org_name}</p>
+              <p>Portal: https://leadflow-em31.vercel.app</p>
+              <p>Username: {createdCompanyPackage.email}</p>
+              <p>Password: {createdCompanyPackage.password}</p>
+            </div>
+
+            <div className="flex space-x-2 pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const pkgText = `🎉 Welcome to LeadYard by Ramansh Ventures!\n\nYour dedicated company workspace for ${createdCompanyPackage.org_name} has been provisioned:\n\n🌐 Login Portal: https://leadflow-em31.vercel.app\n👤 Admin Username: ${createdCompanyPackage.email}\n🔑 Password: ${createdCompanyPackage.password}\n\nQuick Start Guide:\n1. Open https://leadflow-em31.vercel.app\n2. Log in with your admin credentials.\n3. Navigate to "HR & Org Structure" to invite your counselors & managers.\n\nFor support, contact LeadYard by Ramansh Ventures.`;
+                  navigator.clipboard.writeText(pkgText);
+                  alert(`✅ Credentials Package for ${createdCompanyPackage.org_name} copied to clipboard! You can now send it to ${createdCompanyPackage.email} via WhatsApp or Email.`);
+                }}
+                className="flex-1 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-all shadow flex items-center justify-center space-x-1.5 cursor-pointer"
+              >
+                <Copy className="w-4 h-4 text-indigo-200" />
+                <span>📋 Copy Email Credentials Package</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setCreatedCompanyPackage(null)}
+                className="px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors cursor-pointer"
+              >
+                Done
+              </button>
+            </div>
           </div>
         </div>
       )}

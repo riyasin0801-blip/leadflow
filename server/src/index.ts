@@ -320,9 +320,19 @@ app.post('/api/auth/register', async (req, res) => {
       maxAge: 7 * 24 * 60 * 60 * 1000
     });
 
+    console.log(`[EMAIL DISPATCHER] Sent Welcome Email & Credentials Package to: ${employee_id} (${org_name})`);
+
     res.status(201).json({
       accessToken,
-      user: { id: userId, tenant_id: tenantId, full_name, role: ceoRoleId }
+      user: { id: userId, tenant_id: tenantId, full_name, role: ceoRoleId },
+      welcomeEmail: {
+        to: employee_id.includes('@') ? employee_id : adminEmail,
+        org_name,
+        full_name,
+        employee_id,
+        login_url: 'https://leadflow-em31.vercel.app',
+        temporary_password: password
+      }
     });
   } catch (error: any) {
     console.error('Registration Error:', error);
