@@ -511,20 +511,20 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                     <span className="text-[9px] text-steelGray block font-semibold uppercase tracking-wider font-bold">Date of Birth</span>
                     <span className="font-medium text-deepCharcoal flex items-center gap-1 mt-1 font-semibold">
                       <Heart className="w-3.5 h-3.5 text-red-400" />
-                      {new Date(selectedUser.dob).toLocaleDateString()}
+                      {selectedUser?.dob ? new Date(selectedUser.dob).toLocaleDateString() : 'N/A'}
                     </span>
                   </div>
                   <div className="bg-softLinen p-3 rounded-lg border border-platinumSilver/40">
                     <span className="text-[9px] text-steelGray block font-semibold uppercase tracking-wider font-bold">Date of Joining</span>
                     <span className="font-medium text-deepCharcoal flex items-center gap-1 mt-1 font-semibold">
                       <Calendar className="w-3.5 h-3.5 text-blue-400" />
-                      {new Date(selectedUser.doj).toLocaleDateString()}
+                      {selectedUser?.doj ? new Date(selectedUser.doj).toLocaleDateString() : 'N/A'}
                     </span>
                   </div>
                   <div className="bg-softLinen p-3 rounded-lg border border-platinumSilver/40 col-span-2">
                     <span className="text-[9px] text-steelGray block font-semibold uppercase tracking-wider font-bold">Official Caller ID</span>
                     <span className="font-mono text-deepCharcoal mt-1 block font-bold">
-                      {selectedUser.caller_id}
+                      {selectedUser?.caller_id || 'Not Assigned'}
                     </span>
                   </div>
                 </div>
@@ -645,19 +645,19 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
               <div className="grid grid-cols-3 gap-2 text-center text-xs">
                 <div className="bg-white p-2 rounded border border-platinumSilver/50">
                   <span className="text-deepEmerald font-bold text-sm block">
-                    {selectedUser.leave_balances.paid}
+                    {selectedUser?.leave_balances?.paid ?? 12}
                   </span>
                   <span className="text-[9px] text-steelGray uppercase font-semibold">Paid</span>
                 </div>
                 <div className="bg-white p-2 rounded border border-platinumSilver/50">
                   <span className="text-amber-600 font-bold text-sm block">
-                    {selectedUser.leave_balances.unpaid}
+                    {selectedUser?.leave_balances?.unpaid ?? 0}
                   </span>
                   <span className="text-[9px] text-steelGray uppercase font-semibold">Unpaid</span>
                 </div>
                 <div className="bg-white p-2 rounded border border-platinumSilver/50">
                   <span className="text-red-600 font-bold text-sm block">
-                    {selectedUser.leave_balances.exhausted}
+                    {selectedUser?.leave_balances?.exhausted ?? 0}
                   </span>
                   <span className="text-[9px] text-steelGray uppercase font-semibold">Exhausted</span>
                 </div>
