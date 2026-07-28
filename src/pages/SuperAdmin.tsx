@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { API_BASE_URL } from '../config';
 import { db, type Tenant, SUBSCRIPTION_TIERS, logAudit, offboardTenantAsync, cancelOffboardTenantAsync, exportCompliancePackageAsync, onboardNewCompanyAsync } from '../db/base44BaaS';
-import { Building, ShieldCheck, AlertTriangle, RefreshCcw, Activity, Download, Undo2, Trash2, Plus, X, Copy } from 'lucide-react';
+import { Building, ShieldCheck, AlertTriangle, RefreshCcw, Activity, Download, Undo2, Trash2, Plus, X, Copy, MessageSquare } from 'lucide-react';
 
 export const SuperAdmin: React.FC = () => {
   const [tenants, setTenants] = useState<Tenant[]>(() => db.getTenants());
@@ -12,6 +12,8 @@ export const SuperAdmin: React.FC = () => {
   const [onboardOrgName, setOnboardOrgName] = useState<string>('');
   const [onboardFullName, setOnboardFullName] = useState<string>('');
   const [onboardEmail, setOnboardEmail] = useState<string>('');
+  const [onboardPhone, setOnboardPhone] = useState<string>('');
+  const [onboardWhatsapp, setOnboardWhatsapp] = useState<string>('');
   const [onboardPassword, setOnboardPassword] = useState<string>('password123');
   const [onboardVertical, setOnboardVertical] = useState<'education' | 'healthcare' | 'real_estate' | 'manufacturing' | 'it'>('education');
   const [onboardTier, setOnboardTier] = useState<'Starter' | 'Growth' | 'Enterprise'>('Growth');
@@ -24,6 +26,8 @@ export const SuperAdmin: React.FC = () => {
     full_name: string;
     email: string;
     password: string;
+    phone?: string;
+    whatsapp?: string;
   } | null>(null);
 
   const handleOnboardSubmit = async (e: React.FormEvent) => {
@@ -37,6 +41,8 @@ export const SuperAdmin: React.FC = () => {
         full_name: onboardFullName,
         employee_id: onboardEmail,
         password: onboardPassword,
+        phone: onboardPhone,
+        whatsapp: onboardWhatsapp,
         vertical: onboardVertical,
         subscriptionTier: onboardTier
       });
@@ -49,12 +55,16 @@ export const SuperAdmin: React.FC = () => {
           org_name: onboardOrgName,
           full_name: onboardFullName,
           email: onboardEmail,
-          password: onboardPassword || 'password123'
+          password: onboardPassword || 'password123',
+          phone: onboardPhone,
+          whatsapp: onboardWhatsapp
         });
         setShowOnboardModal(false);
         setOnboardOrgName('');
         setOnboardFullName('');
         setOnboardEmail('');
+        setOnboardPhone('');
+        setOnboardWhatsapp('');
         setOnboardMsg(null);
       }
     } catch (err: any) {
@@ -466,6 +476,29 @@ export const SuperAdmin: React.FC = () => {
                   className="w-full bg-slate-50 border border-platinumSilver rounded-lg p-2.5 focus:ring-1 focus:ring-deepEmerald outline-none font-medium"
                 />
               </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="text-[10px] font-bold text-steelGray uppercase tracking-wider block">Mobile Number</label>
+                  <input
+                    type="tel"
+                    placeholder="+91 98765 43210"
+                    value={onboardPhone}
+                    onChange={(e) => setOnboardPhone(e.target.value)}
+                    className="w-full bg-slate-50 border border-platinumSilver rounded-lg p-2.5 font-mono focus:ring-1 focus:ring-deepEmerald outline-none"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-[10px] font-bold text-steelGray uppercase tracking-wider block">WhatsApp Number (Optional)</label>
+                  <input
+                    type="tel"
+                    placeholder="+91 98765 43210"
+                    value={onboardWhatsapp}
+                    onChange={(e) => setOnboardWhatsapp(e.target.value)}
+                    className="w-full bg-slate-50 border border-platinumSilver rounded-lg p-2.5 font-mono focus:ring-1 focus:ring-deepEmerald outline-none"
+                  />
+                </div>
+              </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
@@ -568,24 +601,40 @@ export const SuperAdmin: React.FC = () => {
               <p>Password: {createdCompanyPackage.password}</p>
             </div>
 
-            <div className="flex space-x-2 pt-2">
-              <button
-                type="button"
-                onClick={() => {
-                  const pkgText = `🎉 Welcome to LeadYard by Ramansh Ventures!\n\nYour dedicated company workspace for ${createdCompanyPackage.org_name} has been provisioned:\n\n🌐 Login Portal: https://leadflow-em31.vercel.app\n👤 Admin Username: ${createdCompanyPackage.email}\n🔑 Password: ${createdCompanyPackage.password}\n\nQuick Start Guide:\n1. Open https://leadflow-em31.vercel.app\n2. Log in with your admin credentials.\n3. Navigate to "HR & Org Structure" to invite your counselors & managers.\n\nFor support, contact LeadYard by Ramansh Ventures.`;
-                  navigator.clipboard.writeText(pkgText);
-                  alert(`✅ Credentials Package for ${createdCompanyPackage.org_name} copied to clipboard! You can now send it to ${createdCompanyPackage.email} via WhatsApp or Email.`);
-                }}
-                className="flex-1 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-all shadow flex items-center justify-center space-x-1.5 cursor-pointer"
-              >
-                <Copy className="w-4 h-4 text-indigo-200" />
-                <span>📋 Copy Email Credentials Package</span>
-              </button>
+            <div className="flex flex-col space-y-2 pt-2">
+              <div className="flex space-x-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const pkgText = `🎉 Welcome to LeadYard by Ramansh Ventures!\n\nYour dedicated company workspace for ${createdCompanyPackage.org_name} has been provisioned:\n\n🌐 Login Portal: https://leadflow-em31.vercel.app\n👤 Admin Username: ${createdCompanyPackage.email}\n🔑 Password: ${createdCompanyPackage.password}\n\nQuick Start Guide:\n1. Open https://leadflow-em31.vercel.app\n2. Log in with your admin credentials.\n3. Navigate to "HR & Org Structure" to invite your counselors & managers.\n\nFor support, contact LeadYard by Ramansh Ventures.`;
+                    navigator.clipboard.writeText(pkgText);
+                    alert(`✅ Credentials Package for ${createdCompanyPackage.org_name} copied to clipboard! You can now send it to ${createdCompanyPackage.email} via WhatsApp or Email.`);
+                  }}
+                  className="flex-1 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-all shadow flex items-center justify-center space-x-1.5 cursor-pointer"
+                >
+                  <Copy className="w-4 h-4 text-indigo-200" />
+                  <span>📋 Copy Credentials</span>
+                </button>
+
+                {createdCompanyPackage.whatsapp && (
+                  <a
+                    href={`https://wa.me/${createdCompanyPackage.whatsapp.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
+                      `🎉 Welcome to LeadYard by Ramansh Ventures!\n\nYour dedicated company workspace for ${createdCompanyPackage.org_name} has been provisioned:\n\n🌐 Login Portal: https://leadflow-em31.vercel.app\n👤 Admin Username: ${createdCompanyPackage.email}\n🔑 Password: ${createdCompanyPackage.password}\n\nFor support, contact LeadYard by Ramansh Ventures.`
+                    )}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow flex items-center justify-center space-x-1.5 cursor-pointer"
+                  >
+                    <MessageSquare className="w-4 h-4 text-emerald-200" />
+                    <span>💬 WhatsApp</span>
+                  </a>
+                )}
+              </div>
 
               <button
                 type="button"
                 onClick={() => setCreatedCompanyPackage(null)}
-                className="px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors cursor-pointer"
+                className="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors cursor-pointer"
               >
                 Done
               </button>

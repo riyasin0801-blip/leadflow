@@ -759,6 +759,8 @@ export const onboardNewCompanyAsync = async (payload: {
   full_name: string;
   employee_id: string;
   password?: string;
+  phone?: string;
+  whatsapp?: string;
   vertical?: 'education' | 'healthcare' | 'real_estate' | 'manufacturing' | 'it';
   subscriptionTier?: 'Starter' | 'Growth' | 'Enterprise';
 }) => {
@@ -769,7 +771,9 @@ export const onboardNewCompanyAsync = async (payload: {
       org_name: payload.org_name,
       full_name: payload.full_name,
       employee_id: payload.employee_id,
-      password: payload.password || 'password123'
+      password: payload.password || 'password123',
+      phone: payload.phone || null,
+      whatsapp: payload.whatsapp || null
     })
   });
   const data = await res.json();

@@ -9,6 +9,67 @@ import { encryptField, decryptField } from './utils/crypto';
 import nodeCrypto from 'crypto';
 
 import helmet from 'helmet';
+import nodemailer from 'nodemailer';
+
+const sendWelcomeEmailAsync = async (toEmail: string, orgName: string, fullName: string, tempPassword: string) => {
+  try {
+    const host = process.env.SMTP_HOST || 'smtp.gmail.com';
+    const port = parseInt(process.env.SMTP_PORT || '587');
+    const user = process.env.SMTP_USER;
+    const pass = process.env.SMTP_PASS;
+
+    const transporter = (user && pass) 
+      ? nodemailer.createTransport({ host, port, secure: port === 465, auth: { user, pass } })
+      : nodemailer.createTransport({
+          host: 'smtp.ethereal.email',
+          port: 587,
+          auth: { user: 'leadyard.onboarding@ethereal.email', pass: 'leadyardPass2026' }
+        });
+
+    const htmlContent = `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e0e0e0; border-radius: 12px; padding: 24px; background-color: #ffffff;">
+        <div style="text-align: center; border-bottom: 2px solid #10b981; padding-bottom: 16px; margin-bottom: 24px;">
+          <h1 style="color: #0f172a; margin: 0; font-size: 24px;">LeadYard</h1>
+          <p style="color: #64748b; margin: 4px 0 0 0; font-size: 12px;">by Ramansh Ventures</p>
+        </div>
+
+        <h2 style="color: #0f172a; font-size: 18px;">Welcome to LeadYard, ${fullName}!</h2>
+        <p style="color: #334155; line-height: 1.6;">
+          Your dedicated multi-tenant workspace for <strong>${orgName}</strong> has been successfully provisioned and configured.
+        </p>
+
+        <div style="background-color: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px; margin: 20px 0;">
+          <p style="margin: 4px 0; color: #475569; font-size: 13px;"><strong>Login Portal:</strong> <a href="https://leadflow-em31.vercel.app" style="color: #2563eb;">https://leadflow-em31.vercel.app</a></p>
+          <p style="margin: 4px 0; color: #475569; font-size: 13px;"><strong>Admin Email:</strong> <span style="font-family: monospace;">${toEmail}</span></p>
+          <p style="margin: 4px 0; color: #475569; font-size: 13px;"><strong>Temporary Password:</strong> <span style="font-family: monospace; font-weight: bold; color: #0f172a;">${tempPassword}</span></p>
+        </div>
+
+        <h3 style="color: #0f172a; font-size: 14px; margin-top: 24px;">Quick Start Checklist:</h3>
+        <ol style="color: #475569; line-height: 1.6; padding-left: 20px;">
+          <li>Log into your workspace at <a href="https://leadflow-em31.vercel.app" style="color: #2563eb;">https://leadflow-em31.vercel.app</a></li>
+          <li>Go to <strong>HR & Org Structure</strong> to invite your team leaders and counselors.</li>
+          <li>Start managing and tracking leads in your private <strong>Student Pipeline</strong>!</li>
+        </ol>
+
+        <div style="margin-top: 32px; padding-top: 16px; border-top: 1px solid #e2e8f0; text-align: center; color: #94a3b8; font-size: 11px;">
+          LeadYard by Ramansh Ventures • Data Fortress & Zero Missed Follow-Up CRM
+        </div>
+      </div>
+    `;
+
+    const info = await transporter.sendMail({
+      from: '"LeadYard Onboarding" <onboarding@leadyard.com>',
+      to: toEmail,
+      subject: `🎉 Access Credentials for ${orgName} — LeadYard by Ramansh Ventures`,
+      html: htmlContent
+    });
+    console.log(`[SMTP EMAIL SENT] Welcome email successfully delivered to ${toEmail}. MessageID: ${info.messageId}`);
+    return { success: true, messageId: info.messageId };
+  } catch (err: any) {
+    console.error(`[SMTP EMAIL ERROR] Failed to send email to ${toEmail}:`, err.message);
+    return { success: false, error: err.message };
+  }
+};
 
 const app = express();
 
@@ -320,18 +381,21 @@ app.post('/api/auth/register', async (req, res) => {
       maxAge: 7 * 24 * 60 * 60 * 1000
     });
 
-    console.log(`[EMAIL DISPATCHER] Sent Welcome Email & Credentials Package to: ${employee_id} (${org_name})`);
+    // Mandatorily dispatch real welcome email to registered company email
+    const recipientEmail = employee_id.includes('@') ? employee_id : adminEmail;
+    const emailResult = await sendWelcomeEmailAsync(recipientEmail, org_name, full_name, password);
 
     res.status(201).json({
       accessToken,
       user: { id: userId, tenant_id: tenantId, full_name, role: ceoRoleId },
       welcomeEmail: {
-        to: employee_id.includes('@') ? employee_id : adminEmail,
+        to: recipientEmail,
         org_name,
         full_name,
         employee_id,
         login_url: 'https://leadflow-em31.vercel.app',
-        temporary_password: password
+        temporary_password: password,
+        email_sent: emailResult.success
       }
     });
   } catch (error: any) {
