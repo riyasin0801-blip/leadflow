@@ -10,6 +10,44 @@ import nodeCrypto from 'crypto';
 
 import helmet from 'helmet';
 import nodemailer from 'nodemailer';
+import { Resend } from 'resend';
+
+// Build the HTML email content (shared by all delivery methods)
+const buildWelcomeHtml = (toEmail: string, orgName: string, fullName: string, tempPassword: string, verificationLink: string) => `
+  <div style="font-family: 'Segoe UI', Helvetica, Arial, sans-serif; max-width: 620px; margin: 0 auto; border: 1px solid #cbd5e1; border-radius: 16px; padding: 32px; background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+    <div style="text-align: center; border-bottom: 2px solid #10b981; padding-bottom: 20px; margin-bottom: 28px;">
+      <h1 style="color: #0f172a; margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.5px;">LeadYard</h1>
+      <p style="color: #059669; margin: 4px 0 0 0; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">BY RAMANSH VENTURES</p>
+    </div>
+
+    <h2 style="color: #0f172a; font-size: 20px; font-weight: 700; margin-bottom: 12px;">Welcome to LeadYard, ${fullName}!</h2>
+    <p style="color: #334155; line-height: 1.6; font-size: 14px;">
+      Your dedicated multi-tenant workspace for <strong>${orgName}</strong> has been provisioned. To get started with your CRM usage, please verify your email address below.
+    </p>
+
+    <div style="text-align: center; margin: 32px 0;">
+      <a href="${verificationLink}" style="background-color: #059669; color: #ffffff; padding: 16px 36px; font-weight: 700; border-radius: 12px; text-decoration: none; display: inline-block; font-size: 15px; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);">
+        ✉️ Verify Email & Activate Company Workspace
+      </a>
+    </div>
+
+    <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin: 24px 0;">
+      <p style="margin: 0 0 10px 0; color: #0f172a; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">Workspace Access Credentials:</p>
+      <p style="margin: 6px 0; color: #475569; font-size: 13px;"><strong>Login Portal:</strong> <a href="https://leadflow-em31.vercel.app" style="color: #2563eb; font-weight: 600;">https://leadflow-em31.vercel.app</a></p>
+      <p style="margin: 6px 0; color: #475569; font-size: 13px;"><strong>Admin Email:</strong> <span style="font-family: monospace; font-weight: 700; color: #0f172a;">${toEmail}</span></p>
+      <p style="margin: 6px 0; color: #475569; font-size: 13px;"><strong>Temporary Password:</strong> <span style="font-family: monospace; font-weight: 700; color: #059669;">${tempPassword}</span></p>
+    </div>
+
+    <p style="color: #64748b; font-size: 12px; line-height: 1.5; text-align: center; margin-top: 24px;">
+      If the button above does not work, copy and paste this verification URL into your browser:<br/>
+      <a href="${verificationLink}" style="color: #2563eb; word-break: break-all;">${verificationLink}</a>
+    </p>
+
+    <div style="margin-top: 36px; padding-top: 20px; border-top: 1px solid #f1f5f9; text-align: center; color: #94a3b8; font-size: 11px;">
+      LeadYard by Ramansh Ventures • Data Fortress & Zero Missed Follow-Up CRM
+    </div>
+  </div>
+`;
 
 const sendWelcomeEmailAsync = async (
   toEmail: string, 
@@ -18,72 +56,60 @@ const sendWelcomeEmailAsync = async (
   tempPassword: string,
   verificationLink: string
 ) => {
-  try {
-    const host = process.env.SMTP_HOST || 'smtp.gmail.com';
-    const port = parseInt(process.env.SMTP_PORT || '587');
-    const user = process.env.SMTP_USER;
-    const pass = process.env.SMTP_PASS;
+  const htmlContent = buildWelcomeHtml(toEmail, orgName, fullName, tempPassword, verificationLink);
+  const subject = `🎉 Verify Email & Activate ${orgName} Workspace — LeadYard by Ramansh Ventures`;
 
-    const transporter = (user && pass) 
-      ? nodemailer.createTransport({ host, port, secure: port === 465, auth: { user, pass }, connectionTimeout: 5000, greetingTimeout: 5000, socketTimeout: 5000 })
-      : nodemailer.createTransport({
-          host: 'smtp.ethereal.email',
-          port: 587,
-          auth: { user: 'leadyard.onboarding@ethereal.email', pass: 'leadyardPass2026' },
-          connectionTimeout: 5000,
-          greetingTimeout: 5000,
-          socketTimeout: 5000
-        });
-
-    const htmlContent = `
-      <div style="font-family: 'Segoe UI', Helvetica, Arial, sans-serif; max-width: 620px; margin: 0 auto; border: 1px solid #cbd5e1; border-radius: 16px; padding: 32px; background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
-        <div style="text-align: center; border-bottom: 2px solid #10b981; padding-bottom: 20px; margin-bottom: 28px;">
-          <h1 style="color: #0f172a; margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.5px;">LeadYard</h1>
-          <p style="color: #059669; margin: 4px 0 0 0; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">BY RAMANSH VENTURES</p>
-        </div>
-
-        <h2 style="color: #0f172a; font-size: 20px; font-weight: 700; margin-bottom: 12px;">Welcome to LeadYard, ${fullName}!</h2>
-        <p style="color: #334155; line-height: 1.6; font-size: 14px;">
-          Your dedicated multi-tenant workspace for <strong>${orgName}</strong> has been provisioned. To get started with your CRM usage, please verify your email address below.
-        </p>
-
-        <!-- VERIFICATION BUTTON -->
-        <div style="text-align: center; margin: 32px 0;">
-          <a href="${verificationLink}" style="background-color: #059669; color: #ffffff; padding: 16px 36px; font-weight: 700; border-radius: 12px; text-decoration: none; display: inline-block; font-size: 15px; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);">
-            ✉️ Verify Email & Activate Company Workspace
-          </a>
-        </div>
-
-        <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin: 24px 0;">
-          <p style="margin: 0 0 10px 0; color: #0f172a; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">Workspace Access Credentials:</p>
-          <p style="margin: 6px 0; color: #475569; font-size: 13px;"><strong>Login Portal:</strong> <a href="https://leadflow-em31.vercel.app" style="color: #2563eb; font-weight: 600;">https://leadflow-em31.vercel.app</a></p>
-          <p style="margin: 6px 0; color: #475569; font-size: 13px;"><strong>Admin Email:</strong> <span style="font-family: monospace; font-weight: 700; color: #0f172a;">${toEmail}</span></p>
-          <p style="margin: 6px 0; color: #475569; font-size: 13px;"><strong>Temporary Password:</strong> <span style="font-family: monospace; font-weight: 700; color: #059669;">${tempPassword}</span></p>
-        </div>
-
-        <p style="color: #64748b; font-size: 12px; line-height: 1.5; text-align: center; margin-top: 24px;">
-          If the button above does not work, copy and paste this verification URL into your browser:<br/>
-          <a href="${verificationLink}" style="color: #2563eb; word-break: break-all;">${verificationLink}</a>
-        </p>
-
-        <div style="margin-top: 36px; padding-top: 20px; border-top: 1px solid #f1f5f9; text-align: center; color: #94a3b8; font-size: 11px;">
-          LeadYard by Ramansh Ventures • Data Fortress & Zero Missed Follow-Up CRM
-        </div>
-      </div>
-    `;
-
-    const info = await transporter.sendMail({
-      from: '"LeadYard Onboarding" <onboarding@leadyard.com>',
-      to: toEmail,
-      subject: `🎉 Verify Email & Activate ${orgName} Workspace — LeadYard by Ramansh Ventures`,
-      html: htmlContent
-    });
-    console.log(`[SMTP EMAIL SENT] Welcome & Verification email successfully delivered to ${toEmail}. MessageID: ${info.messageId}`);
-    return { success: true, messageId: info.messageId };
-  } catch (err: any) {
-    console.error(`[SMTP EMAIL ERROR] Failed to send email to ${toEmail}:`, err.message);
-    return { success: false, error: err.message };
+  // METHOD 1: Resend HTTP API (works on all platforms, no SMTP port needed)
+  const resendApiKey = process.env.RESEND_API_KEY;
+  if (resendApiKey) {
+    try {
+      const resend = new Resend(resendApiKey);
+      const { data, error } = await resend.emails.send({
+        from: process.env.RESEND_FROM_EMAIL || 'LeadYard Onboarding <onboarding@resend.dev>',
+        to: [toEmail],
+        subject,
+        html: htmlContent
+      });
+      if (error) {
+        console.error(`[RESEND ERROR] ${error.message}`);
+      } else {
+        console.log(`[RESEND EMAIL SENT] Welcome & Verification email delivered to ${toEmail}. ID: ${data?.id}`);
+        return { success: true, messageId: data?.id };
+      }
+    } catch (err: any) {
+      console.error(`[RESEND ERROR] ${err.message}`);
+    }
   }
+
+  // METHOD 2: SMTP via Nodemailer (Gmail App Password or any SMTP provider)
+  const smtpUser = process.env.SMTP_USER;
+  const smtpPass = process.env.SMTP_PASS;
+  if (smtpUser && smtpPass) {
+    try {
+      const host = process.env.SMTP_HOST || 'smtp.gmail.com';
+      const port = parseInt(process.env.SMTP_PORT || '587');
+      const transporter = nodemailer.createTransport({
+        host, port, secure: port === 465,
+        auth: { user: smtpUser, pass: smtpPass },
+        connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 8000
+      });
+      const info = await transporter.sendMail({
+        from: `"LeadYard Onboarding" <${smtpUser}>`,
+        to: toEmail, subject, html: htmlContent
+      });
+      console.log(`[SMTP EMAIL SENT] Welcome email delivered to ${toEmail}. MessageID: ${info.messageId}`);
+      return { success: true, messageId: info.messageId };
+    } catch (err: any) {
+      console.error(`[SMTP ERROR] ${err.message}`);
+    }
+  }
+
+  // No email provider configured — log instructions
+  console.error(`[EMAIL NOT CONFIGURED] No RESEND_API_KEY or SMTP_USER/SMTP_PASS found in environment variables.`);
+  console.error(`[EMAIL NOT CONFIGURED] To enable email delivery, set one of these in your .env or Railway environment:`);
+  console.error(`  Option A (Recommended): RESEND_API_KEY=re_xxxxx (Get free key at https://resend.com)`);
+  console.error(`  Option B: SMTP_USER=your@gmail.com + SMTP_PASS=your_app_password`);
+  return { success: false, error: 'No email provider configured. See server logs.' };
 };
 
 const app = express();
