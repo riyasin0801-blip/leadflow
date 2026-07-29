@@ -115,7 +115,7 @@ export const Onboarding: React.FC<OnboardingProps> = ({
           <>
             {/* Header */}
             <div className="text-center space-y-2">
-              <div className="w-10 h-10 bg-deepEmerald rounded-xl flex items-center justify-center font-serif text-lg font-bold text-softLinen mx-auto border border-emerald-500/20 shadow-md">
+              <div className="w-10 h-10 bg-deepEmerald rounded-xl flex items-center justify-center font-serif text-lg font-bold text-softLinen mx-auto border border-violet-500/20 shadow-md">
                 LF
               </div>
               <h2 className="text-3xl font-serif font-bold text-midnightOnyx tracking-tight">
@@ -271,7 +271,7 @@ export const Onboarding: React.FC<OnboardingProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-3 bg-deepEmerald text-white font-bold rounded-lg hover:bg-emerald-800 transition-colors shadow-md flex items-center justify-center space-x-1.5"
+                  className="w-full py-3 bg-deepEmerald text-white font-bold rounded-lg hover:bg-violet-800 transition-colors shadow-md flex items-center justify-center space-x-1.5"
                 >
                   <Sparkles className="w-4 h-4" />
                   <span>{isSubmitting ? 'Registering...' : 'Provision Workspace Instance'}</span>

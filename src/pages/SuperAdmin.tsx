@@ -188,7 +188,7 @@ export const SuperAdmin: React.FC = () => {
             onClick={() => setShowOnboardModal(true)}
             className="px-4 py-2.5 bg-deepEmerald hover:bg-emerald-900 text-white rounded-xl text-xs font-bold transition-all shadow flex items-center space-x-1.5 cursor-pointer"
           >
-            <Plus className="w-4 h-4 text-emerald-300" />
+            <Plus className="w-4 h-4 text-violet-300" />
             <span>🏢 Onboard New Company</span>
           </button>
           <div className="flex items-center space-x-2 bg-red-50 border border-red-200 px-4 py-2.5 rounded-xl text-red-700 text-xs font-semibold">
@@ -214,7 +214,7 @@ export const SuperAdmin: React.FC = () => {
         </div>
         <div className="bg-white border border-platinumSilver p-5 rounded-2xl shadow-sm space-y-2">
           <span className="text-[10px] uppercase font-bold text-steelGray tracking-wider">MRR (Est. Aggregate)</span>
-          <p className="text-3xl font-serif font-bold text-indigo-600">${totalRevenue}/mo</p>
+          <p className="text-3xl font-serif font-bold text-violet-600">${totalRevenue}/mo</p>
         </div>
       </div>
 
@@ -255,7 +255,7 @@ export const SuperAdmin: React.FC = () => {
                   
                   <div className="flex items-center space-x-4">
                     <div className="text-right">
-                      <span className="text-[10px] bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded text-indigo-700 font-mono">
+                      <span className="text-[10px] bg-violet-50 border border-violet-200 px-2 py-0.5 rounded text-violet-700 font-mono">
                         {t.subscriptionTier}
                       </span>
                       <p className="text-[9px] text-steelGray mt-0.5">{activeSeats} / {limit} Seats utilized</p>
@@ -298,9 +298,9 @@ export const SuperAdmin: React.FC = () => {
                     navigator.clipboard.writeText(clientPkg);
                     alert(`✅ Client Onboarding Package for "${selectedTenant.name}" copied to your clipboard!\n\nYou can now paste and send it to ${selectedTenant.admin_email} via WhatsApp or Email.`);
                   }}
-                  className="w-full mt-2 py-2 px-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition-all shadow-xs flex items-center justify-center space-x-1.5 cursor-pointer"
+                  className="w-full mt-2 py-2 px-3 bg-violet-600 hover:bg-violet-700 text-white rounded-lg text-xs font-bold transition-all shadow-xs flex items-center justify-center space-x-1.5 cursor-pointer"
                 >
-                  <Copy className="w-3.5 h-3.5 text-indigo-200" />
+                  <Copy className="w-3.5 h-3.5 text-violet-200" />
                   <span>📋 Copy Client Welcome Email & Credentials</span>
                 </button>
               </div>
@@ -320,7 +320,7 @@ export const SuperAdmin: React.FC = () => {
                     </p>
                     <button
                       onClick={() => handleCancelOffboard(selectedTenant.id)}
-                      className="w-full py-2 px-3 bg-deepEmerald hover:bg-emerald-800 text-white text-xs font-bold rounded-lg flex items-center justify-center space-x-1.5 shadow-sm transition-colors"
+                      className="w-full py-2 px-3 bg-deepEmerald hover:bg-violet-800 text-white text-xs font-bold rounded-lg flex items-center justify-center space-x-1.5 shadow-sm transition-colors"
                     >
                       <Undo2 className="w-3.5 h-3.5" />
                       <span>Cancel Offboarding / Restore Tenant</span>
@@ -554,9 +554,9 @@ export const SuperAdmin: React.FC = () => {
                 <button
                   type="submit"
                   disabled={onboardLoading}
-                  className="flex-1 py-3 bg-deepEmerald hover:bg-emerald-900 text-white rounded-xl text-xs font-bold transition-all shadow flex items-center justify-center space-x-1.5 cursor-pointer disabled:opacity-50"
+                  className="flex-1 py-3 bg-deepEmerald hover:bg-violet-900 text-white rounded-xl text-xs font-bold transition-all shadow flex items-center justify-center space-x-1.5 cursor-pointer disabled:opacity-50"
                 >
-                  <Building className="w-4 h-4 text-emerald-300" />
+                  <Building className="w-4 h-4 text-violet-300" />
                   <span>{onboardLoading ? 'Provisioning Workspace...' : 'Create & Provision Company Workspace'}</span>
                 </button>
               </div>
@@ -568,7 +568,7 @@ export const SuperAdmin: React.FC = () => {
       {/* Welcome Email Dispatch Confirmation Modal */}
       {createdCompanyPackage && (
         <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-md z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-emerald-300 shadow-2xl max-w-lg w-full p-6 space-y-5 animate-fade-in">
+          <div className="bg-white rounded-2xl border border-violet-300 shadow-2xl max-w-lg w-full p-6 space-y-5 animate-fade-in">
             <div className="flex items-center justify-between border-b border-platinumSilver pb-3">
               <div className="flex items-center space-x-2">
                 <ShieldCheck className="w-6 h-6 text-deepEmerald" />
@@ -576,7 +576,7 @@ export const SuperAdmin: React.FC = () => {
                   <h3 className="text-base font-serif font-bold text-midnightOnyx">
                     Workspace Provisioned & Email Package Dispatched
                   </h3>
-                  <span className="text-[10px] text-emerald-600 font-mono font-bold">
+                  <span className="text-[10px] text-violet-600 font-mono font-bold">
                     SMTP DISPATCH LOGGED TO SERVER CONSOLE
                   </span>
                 </div>
@@ -596,7 +596,7 @@ export const SuperAdmin: React.FC = () => {
                 <span className="bg-emerald-200 text-emerald-900 px-1.5 py-0.5 rounded font-mono">DELIVERED</span>
               </div>
               <p className="text-slate-700 font-medium leading-relaxed">
-                The onboarding email and login credentials for <strong>{createdCompanyPackage.org_name}</strong> have been generated for <strong>{createdCompanyPackage.full_name}</strong> (<span className="font-mono text-emerald-900 font-bold">{createdCompanyPackage.email}</span>).
+                The onboarding email and login credentials for <strong>{createdCompanyPackage.org_name}</strong> have been generated for <strong>{createdCompanyPackage.full_name}</strong> (<span className="font-mono text-violet-900 font-bold">{createdCompanyPackage.email}</span>).
               </p>
             </div>
 
@@ -604,7 +604,7 @@ export const SuperAdmin: React.FC = () => {
               <span className="text-[9px] uppercase font-bold text-slate-400 block border-b border-slate-700 pb-1">
                 Generated Client Access Credentials Package
               </span>
-              <p className="text-emerald-400 font-bold">Company: {createdCompanyPackage.org_name}</p>
+              <p className="text-violet-400 font-bold">Company: {createdCompanyPackage.org_name}</p>
               <p>Portal: https://leadflow-em31.vercel.app</p>
               <p>Username: {createdCompanyPackage.email}</p>
               <p>Password: {createdCompanyPackage.password}</p>
@@ -619,9 +619,9 @@ export const SuperAdmin: React.FC = () => {
                     navigator.clipboard.writeText(pkgText);
                     alert(`✅ Credentials Package for ${createdCompanyPackage.org_name} copied to clipboard! You can now send it to ${createdCompanyPackage.email} via WhatsApp or Email.`);
                   }}
-                  className="flex-1 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-all shadow flex items-center justify-center space-x-1.5 cursor-pointer"
+                  className="flex-1 py-3 bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-xs font-bold transition-all shadow flex items-center justify-center space-x-1.5 cursor-pointer"
                 >
-                  <Copy className="w-4 h-4 text-indigo-200" />
+                  <Copy className="w-4 h-4 text-violet-200" />
                   <span>📋 Copy Credentials</span>
                 </button>
 
@@ -632,9 +632,9 @@ export const SuperAdmin: React.FC = () => {
                     )}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow flex items-center justify-center space-x-1.5 cursor-pointer"
+                    className="py-3 px-4 bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-xs font-bold transition-all shadow flex items-center justify-center space-x-1.5 cursor-pointer"
                   >
-                    <MessageSquare className="w-4 h-4 text-emerald-200" />
+                    <MessageSquare className="w-4 h-4 text-violet-200" />
                     <span>💬 WhatsApp</span>
                   </a>
                 )}

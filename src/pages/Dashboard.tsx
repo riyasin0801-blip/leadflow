@@ -84,7 +84,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <h3 className="text-xl font-serif font-bold text-midnightOnyx mt-1">
               {formatCurrency(convertRawRevenue(totalRev), currencySetting, regionSetting)}
             </h3>
-            <span className="text-[9px] text-indigo-600 font-semibold">Total Admissions Registered</span>
+            <span className="text-[9px] text-violet-600 font-semibold">Total Admissions Registered</span>
           </div>
           <div className="bg-white p-5 rounded-2xl border border-platinumSilver shadow-sm">
             <span className="text-[10px] uppercase font-bold text-steelGray block">Cash Collected (60% Initial)</span>
@@ -310,7 +310,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <div className="col-span-2 bg-white p-6 rounded-2xl border border-platinumSilver shadow-sm space-y-4">
             <div className="flex items-center justify-between border-b border-platinumSilver pb-3">
               <h3 className="text-base font-serif font-bold text-midnightOnyx">Admissions Staff Directory</h3>
-              <span className="text-xs bg-indigo-50 text-indigo-700 px-2 py-0.5 border border-indigo-200 rounded font-semibold">
+              <span className="text-xs bg-violet-50 text-violet-700 px-2 py-0.5 border border-violet-200 rounded font-semibold">
                 {allUsers.length} Employees Registered
               </span>
             </div>
@@ -342,7 +342,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 <p className="font-bold text-midnightOnyx">Karan Malhotra (Admissions Rep)</p>
                 <p className="text-[10px] text-steelGray">Sick Leave request — 2 Days (July 24-25)</p>
                 <div className="flex space-x-2 pt-1">
-                  <button className="flex-1 py-1 bg-deepEmerald hover:bg-emerald-700 text-white rounded text-[10px] font-bold">Approve</button>
+                  <button className="flex-1 py-1 bg-deepEmerald hover:bg-violet-700 text-white rounded text-[10px] font-bold">Approve</button>
                   <button className="flex-1 py-1 bg-red-600 hover:bg-red-700 text-white rounded text-[10px] font-bold">Reject</button>
                 </div>
               </div>
@@ -392,14 +392,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     <span className="text-[10px] text-steelGray">
                       Course: {l.customFieldValues?.course || 'Unspecified'} | Priority: <strong className="text-red-600">{l.priority.toUpperCase()}</strong>
                     </span>
-                    <p className="text-[10px] text-indigo-700 mt-1 font-semibold">
+                    <p className="text-[10px] text-violet-700 mt-1 font-semibold">
                       Claimed by: {requester?.full_name || 'Counselor'}
                     </p>
                   </div>
                   <div className="flex space-x-2">
                     <button
                       onClick={() => handleApprove(l.id)}
-                      className="px-3.5 py-1.5 bg-deepEmerald text-white font-bold rounded-lg hover:bg-emerald-700 transition-colors flex items-center space-x-1"
+                      className="px-3.5 py-1.5 bg-deepEmerald text-white font-bold rounded-lg hover:bg-violet-700 transition-colors flex items-center space-x-1"
                     >
                       <CheckCircle className="w-3.5 h-3.5" />
                       <span>Approve</span>
@@ -581,7 +581,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                         {escalated && <span className="text-[8px] bg-purple-100 border border-purple-200 text-purple-700 px-1.5 py-0.2 rounded font-bold uppercase tracking-wider">STALE ESCALATION</span>}
                       </div>
                     </div>
-                    <span className="text-[10px] bg-indigo-50 border border-indigo-200 text-indigo-700 px-2 py-0.5 rounded font-semibold uppercase">
+                    <span className="text-[10px] bg-violet-50 border border-violet-200 text-violet-700 px-2 py-0.5 rounded font-semibold uppercase">
                       {l.priority}
                     </span>
                   </div>
@@ -626,7 +626,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       {/* Dynamic Header based on Role Tier */}
       <div className="flex flex-col md:flex-row md:items-center justify-between border-b border-platinumSilver pb-4 gap-4 bg-white/80 p-5 rounded-2xl border border-platinumSilver">
         <div>
-          <span className="text-[10px] uppercase font-bold text-steelGray bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full font-mono text-indigo-700 w-fit block mb-1">
+          <span className="text-[10px] uppercase font-bold text-steelGray bg-violet-50 border border-violet-200 px-2.5 py-0.5 rounded-full font-mono text-violet-700 w-fit block mb-1">
             {roleObj?.name || 'Custom Executive Session'}
           </span>
           <h2 className="text-3xl font-serif font-bold text-midnightOnyx">

@@ -3,16 +3,16 @@
 @tailwind utilities;
 
 :root {
-  --color-bg-base: #F7F5FA;
-  --color-brand-primary: #3D1E6D;
-  --color-accent-lavender: #906BE3;
+  --color-bg-base: #F5F3FF;
+  --color-brand-primary: #5B21B6;
+  --color-accent-lavender: #7C3AED;
   --color-surface-card: #FFFFFF;
-  --color-border: #E4DFF0;
-  --color-text-primary: #1F1533;
-  --color-text-muted: #7A6F94;
+  --color-border: #DDD6FE;
+  --color-text-primary: #1E1B4B;
+  --color-text-muted: #6D28D9;
   --color-success: #1E9E6B;
   --color-warning: #D98A2B;
-  --gradient-brand: linear-gradient(90deg, #3D1E6D 0%, #906BE3 100%);
+  --gradient-brand: linear-gradient(90deg, #5B21B6 0%, #7C3AED 100%);
 }
 
 @layer utilities {
@@ -21,10 +21,10 @@
     -webkit-backdrop-filter: blur(12px);
   }
   .bg-gradient-brand {
-    background-image: linear-gradient(90deg, #3D1E6D 0%, #906BE3 100%);
+    background-image: linear-gradient(90deg, #5B21B6 0%, #7C3AED 100%);
   }
   .bg-gradient-brand-dark {
-    background-image: linear-gradient(90deg, #FFFFFF 0%, #C9B6F5 100%);
+    background-image: linear-gradient(90deg, #FFFFFF 0%, #C4B5FD 100%);
   }
   .font-tabular {
     font-family: 'Plus Jakarta Sans', sans-serif;
@@ -50,25 +50,25 @@ h1, h2, h3, h4, h5, h6 {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #F7F5FA;
+  background: #F5F3FF;
 }
 ::-webkit-scrollbar-thumb {
-  background: #E4DFF0;
+  background: #DDD6FE;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #906BE3;
+  background: #7C3AED;
 }
 
 /* Animation classes */
 @keyframes pulseGlow {
   0%, 100% {
-    box-shadow: 0 0 15px rgba(144, 107, 227, 0.3);
-    border-color: rgba(144, 107, 227, 0.5);
+    box-shadow: 0 0 15px rgba(124, 58, 237, 0.3);
+    border-color: rgba(124, 58, 237, 0.5);
   }
   50% {
-    box-shadow: 0 0 30px rgba(144, 107, 227, 0.7);
-    border-color: rgba(144, 107, 227, 0.9);
+    box-shadow: 0 0 30px rgba(124, 58, 237, 0.7);
+    border-color: rgba(124, 58, 237, 0.9);
   }
 }
 
@@ -78,10 +78,10 @@ h1, h2, h3, h4, h5, h6 {
 
 @keyframes pulseBorder {
   0%, 100% {
-    border-color: rgba(61, 30, 109, 0.3);
+    border-color: rgba(91, 33, 182, 0.3);
   }
   50% {
-    border-color: rgba(144, 107, 227, 1);
+    border-color: rgba(124, 58, 237, 1);
   }
 }
 
@@ -110,7 +110,7 @@ h1, h2, h3, h4, h5, h6 {
   font-family: 'Inter', sans-serif;
   font-size: 13px;
   font-weight: 600;
-  color: #3D1E6D;
+  color: #5B21B6;
   transform: rotate(-35deg);
   white-space: nowrap;
   user-select: none;

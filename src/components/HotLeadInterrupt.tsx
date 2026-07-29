@@ -304,12 +304,12 @@ export const HotLeadInterrupt: React.FC<HotLeadInterruptProps> = ({
             </div>
 
             {callDuration > 0 && (
-              <div className="flex items-center space-x-2 bg-emerald-50 border border-emerald-100 p-2.5 rounded-lg text-[10px] text-emerald-800">
+              <div className="flex items-center space-x-2 bg-violet-50 border border-violet-100 p-2.5 rounded-lg text-[10px] text-violet-800">
                 <input
                   type="checkbox"
                   checked={attachRecording}
                   onChange={(e) => setAttachRecording(e.target.checked)}
-                  className="rounded text-deepEmerald border-emerald-200"
+                  className="rounded text-deepEmerald border-violet-200"
                 />
                 <span className="font-semibold">Attach Call Recording ({callDuration}s duration) to disposition report</span>
               </div>
@@ -320,7 +320,7 @@ export const HotLeadInterrupt: React.FC<HotLeadInterruptProps> = ({
               disabled={!disposition || !comment.trim()}
               className={`w-full py-2.5 rounded-lg text-xs font-semibold transition-all shadow-md ${
                 disposition && comment.trim()
-                  ? 'bg-deepEmerald text-white hover:bg-emerald-800'
+                  ? 'bg-deepEmerald text-white hover:bg-violet-800'
                   : 'bg-platinumSilver text-steelGray cursor-not-allowed'
               }`}
             >

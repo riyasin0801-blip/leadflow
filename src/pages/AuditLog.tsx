@@ -212,7 +212,7 @@ export const AuditLog: React.FC<AuditLogProps> = ({ currentUser, leads }) => {
                       className={`p-2 rounded-full border transition-all ${
                         isPlaying 
                           ? 'bg-red-50 text-red-600 border-red-200' 
-                          : 'bg-emerald-50 text-deepEmerald border-emerald-200 hover:bg-emerald-100'
+                          : 'bg-violet-50 text-deepEmerald border-violet-200 hover:bg-violet-100'
                       }`}
                     >
                       {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}

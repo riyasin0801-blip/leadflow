@@ -202,9 +202,9 @@ export const Knowledge: React.FC<KnowledgeProps> = ({
         {/* Upload University Document Button */}
         <button
           onClick={() => setShowUploadModal(true)}
-          className="px-4 py-2.5 bg-deepEmerald hover:bg-emerald-900 text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center space-x-2 cursor-pointer self-start md:self-auto shrink-0"
+          className="px-4 py-2.5 bg-deepEmerald hover:bg-violet-900 text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center space-x-2 cursor-pointer self-start md:self-auto shrink-0"
         >
-          <Upload className="w-4 h-4 text-emerald-300" />
+          <Upload className="w-4 h-4 text-violet-300" />
           <span>+ Upload University Document / Brochure</span>
         </button>
       </div>
@@ -281,7 +281,7 @@ export const Knowledge: React.FC<KnowledgeProps> = ({
               disabled={isAnswering || !question.trim()}
               className={`p-3 rounded-xl shadow transition-colors flex items-center justify-center ${
                 question.trim() && !isAnswering
-                  ? 'bg-deepEmerald text-white hover:bg-emerald-900'
+                  ? 'bg-deepEmerald text-white hover:bg-violet-900'
                   : 'bg-platinumSilver text-steelGray cursor-not-allowed'
               }`}
             >
@@ -300,7 +300,7 @@ export const Knowledge: React.FC<KnowledgeProps> = ({
                   {getVerticalTitle()}
                 </h3>
               </div>
-              <span className="text-[10px] font-mono font-bold bg-emerald-50 text-deepEmerald px-2.5 py-1 rounded-full border border-emerald-200">
+              <span className="text-[10px] font-mono font-bold bg-violet-50 text-deepEmerald px-2.5 py-1 rounded-full border border-violet-200">
                 {knowledgeList.length} Ingested Docs
               </span>
             </div>
@@ -323,7 +323,7 @@ export const Knowledge: React.FC<KnowledgeProps> = ({
             {filteredDocs.map(doc => (
               <div key={doc.id} className="border border-platinumSilver rounded-xl p-3.5 bg-softLinen/20 hover:border-deepEmerald hover:shadow-sm transition-all duration-200 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[9px] font-bold bg-emerald-100/60 text-deepEmerald px-2 py-0.5 rounded uppercase tracking-wider font-mono">
+                  <span className="text-[9px] font-bold bg-violet-100/60 text-deepEmerald px-2 py-0.5 rounded uppercase tracking-wider font-mono">
                     {doc.category}
                   </span>
                   <span className="text-[9px] text-steelGray font-semibold font-mono uppercase tracking-wider">
@@ -385,7 +385,7 @@ export const Knowledge: React.FC<KnowledgeProps> = ({
                   className="w-full bg-softLinen border border-platinumSilver rounded-xl text-xs p-2.5 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-deepEmerald file:text-white cursor-pointer"
                 />
                 {fileName && (
-                  <span className="text-[10px] font-mono text-emerald-700 block mt-1">Loaded: {fileName}</span>
+                  <span className="text-[10px] font-mono text-violet-700 block mt-1">Loaded: {fileName}</span>
                 )}
               </div>
 
@@ -441,9 +441,9 @@ export const Knowledge: React.FC<KnowledgeProps> = ({
                 <button
                   type="submit"
                   disabled={isUploading || !docTitle.trim() || !docContent.trim()}
-                  className="flex-1 py-3 bg-deepEmerald hover:bg-emerald-900 disabled:opacity-50 text-white font-bold text-xs rounded-xl transition-colors shadow-md flex items-center justify-center space-x-2 cursor-pointer"
+                  className="flex-1 py-3 bg-deepEmerald hover:bg-violet-900 disabled:opacity-50 text-white font-bold text-xs rounded-xl transition-colors shadow-md flex items-center justify-center space-x-2 cursor-pointer"
                 >
-                  <Sparkles className="w-4 h-4 text-emerald-300" />
+                  <Sparkles className="w-4 h-4 text-violet-300" />
                   <span>{isUploading ? 'Ingesting into RAG Engine...' : 'Index & Save to RAG Engine'}</span>
                 </button>
                 <button

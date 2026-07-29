@@ -58,7 +58,7 @@ export const LeadCard: React.FC<LeadCardProps> = ({
       {isWebIngestedUnclaimed && (
         <div className="absolute inset-0 z-10 backdrop-blur-[6px] bg-softLinen/40 rounded-xl flex flex-col items-center justify-center p-3 text-center transition-all duration-300">
           <div className="bg-white/95 border border-deepEmerald/30 rounded-xl p-3 shadow-md max-w-[200px] animate-pulse-border">
-            <span className="text-[9px] font-bold text-deepEmerald bg-emerald-50 px-2 py-0.5 rounded-full block w-max mx-auto mb-1 uppercase tracking-wider">
+            <span className="text-[9px] font-bold text-deepEmerald bg-violet-50 px-2 py-0.5 rounded-full block w-max mx-auto mb-1 uppercase tracking-wider">
               {lead.source.toUpperCase()} Drop
             </span>
             <p className="text-xs font-serif font-bold text-midnightOnyx mb-2">New Webhook Intake</p>
@@ -67,7 +67,7 @@ export const LeadCard: React.FC<LeadCardProps> = ({
                 e.stopPropagation();
                 onClaim(lead.id);
               }}
-              className="w-full py-1.5 bg-deepEmerald text-white font-semibold text-xs rounded-lg hover:bg-emerald-800 transition-colors shadow"
+              className="w-full py-1.5 bg-deepEmerald text-white font-semibold text-xs rounded-lg hover:bg-violet-800 transition-colors shadow"
             >
               Claim {getLabel('Lead')}
             </button>

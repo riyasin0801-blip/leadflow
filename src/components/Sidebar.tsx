@@ -140,15 +140,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <div className="p-4 border-t border-deepCharcoal flex flex-col space-y-2">
         <div className="flex items-center justify-between text-[11px] text-steelGray">
           <span className="flex items-center space-x-1">
-            <FolderLock className="w-3.5 h-3.5 text-emerald-400" />
+            <FolderLock className="w-3.5 h-3.5 text-violet-400" />
             <span>Vault Badge:</span>
           </span>
-          <span className="font-mono font-bold text-emerald-300 bg-emerald-950/40 border border-emerald-500/20 px-2 py-0.5 rounded text-[10px]">
+          <span className="font-mono font-bold text-violet-300 bg-violet-950/40 border border-violet-500/20 px-2 py-0.5 rounded text-[10px]">
             {currentUser.employee_id}
           </span>
         </div>
-        <div className="flex items-center space-x-2 bg-black/40 p-2 rounded-xl border border-emerald-500/10">
-          <Activity className="w-3.5 h-3.5 text-emerald-400 animate-pulse shrink-0" />
+        <div className="flex items-center space-x-2 bg-black/40 p-2 rounded-xl border border-violet-500/10">
+          <Activity className="w-3.5 h-3.5 text-violet-400 animate-pulse shrink-0" />
           <span className="text-[10px] text-steelGray font-mono truncate font-semibold">
             {currentUser.tenant_id === 'platform-yugantar' ? 'RLS: Platform Owner' : `RLS: ${tenant?.name || 'Isolated Workspace'}`}
           </span>

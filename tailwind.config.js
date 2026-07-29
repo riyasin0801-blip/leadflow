@@ -7,28 +7,28 @@ export default {
   theme: {
     extend: {
       colors: {
-        bgBase: '#F7F5FA',
-        brandPrimary: '#3D1E6D',
-        accentLavender: '#906BE3',
+        bgBase: '#F5F3FF',
+        brandPrimary: '#5B21B6',
+        accentLavender: '#7C3AED',
         surfaceCard: '#FFFFFF',
-        colorBorder: '#E4DFF0',
-        textPrimary: '#1F1533',
-        textMuted: '#7A6F94',
+        colorBorder: '#DDD6FE',
+        textPrimary: '#1E1B4B',
+        textMuted: '#6D28D9',
         colorSuccess: '#1E9E6B',
         colorWarning: '#D98A2B',
 
         // Backward compatibility mappings with locked palette
-        softLinen: '#F7F5FA',
-        platinumSilver: '#E4DFF0',
-        midnightOnyx: '#3D1E6D',
-        deepCharcoal: '#2D1454',
-        deepEmerald: '#3D1E6D',
-        deepImperialBlue: '#906BE3',
-        steelGray: '#7A6F94',
+        softLinen: '#F5F3FF',
+        platinumSilver: '#DDD6FE',
+        midnightOnyx: '#1E1B4B',
+        deepCharcoal: '#3B0764',
+        deepEmerald: '#5B21B6',
+        deepImperialBlue: '#7C3AED',
+        steelGray: '#6D28D9',
       },
       backgroundImage: {
-        'brand-gradient': 'linear-gradient(90deg, #3D1E6D 0%, #906BE3 100%)',
-        'dark-logo-gradient': 'linear-gradient(90deg, #FFFFFF 0%, #C9B6F5 100%)',
+        'brand-gradient': 'linear-gradient(90deg, #5B21B6 0%, #7C3AED 100%)',
+        'dark-logo-gradient': 'linear-gradient(90deg, #FFFFFF 0%, #C4B5FD 100%)',
       },
       fontFamily: {
         serif: ['"Space Grotesk"', 'sans-serif'],

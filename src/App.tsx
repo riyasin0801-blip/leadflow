@@ -343,12 +343,12 @@ function App() {
         {/* Isolated Super Admin Sidebar */}
         <div className="w-64 bg-midnightOnyx text-white flex flex-col h-screen select-none border-r border-deepCharcoal">
           <div className="p-6 border-b border-deepCharcoal flex items-center space-x-3">
-            <div className="w-8 h-8 rounded-lg bg-deepEmerald flex items-center justify-center font-serif text-lg font-bold text-softLinen shadow-md border border-emerald-500/20">
+            <div className="w-8 h-8 rounded-lg bg-deepEmerald flex items-center justify-center font-serif text-lg font-bold text-softLinen shadow-md border border-violet-500/20">
               LY
             </div>
             <div>
               <h1 className="text-xl font-serif font-bold text-softLinen leading-none">LeadYard</h1>
-              <span className="text-[9px] text-emerald-400 tracking-wider font-mono font-semibold block mt-0.5">by Ramansh Ventures</span>
+              <span className="text-[9px] text-violet-400 tracking-wider font-mono font-semibold block mt-0.5">by Ramansh Ventures</span>
             </div>
           </div>
 
@@ -566,7 +566,7 @@ function App() {
       {/* Email Verification Status Modal */}
       {verificationStatus && (
         <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-emerald-300 shadow-2xl max-w-md w-full p-6 text-center space-y-4 animate-fade-in">
+          <div className="bg-white rounded-2xl border border-violet-300 shadow-2xl max-w-md w-full p-6 text-center space-y-4 animate-fade-in">
             {verificationStatus.loading ? (
               <div className="space-y-3 py-6">
                 <div className="w-12 h-12 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
@@ -588,7 +588,7 @@ function App() {
                     setVerificationStatus(null);
                     window.history.replaceState({}, document.title, window.location.pathname);
                   }}
-                  className="w-full py-3 bg-deepEmerald hover:bg-emerald-900 text-white rounded-xl text-xs font-bold transition-all shadow cursor-pointer"
+                  className="w-full py-3 bg-deepEmerald hover:bg-purple-900 text-white rounded-xl text-xs font-bold transition-all shadow cursor-pointer"
                 >
                   🚀 Proceed to CRM Login & Dashboard
                 </button>

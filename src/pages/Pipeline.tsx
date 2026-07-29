@@ -416,7 +416,7 @@ export const Pipeline: React.FC<PipelineProps> = ({
                   <div className="flex space-x-2">
                     <button
                       onClick={() => handleApprove(l.id)}
-                      className="px-3 py-1.5 bg-deepEmerald text-white font-bold rounded hover:bg-emerald-800 transition-colors"
+                      className="px-3 py-1.5 bg-deepEmerald text-white font-bold rounded hover:bg-violet-800 transition-colors"
                     >
                       Approve Sign-off
                     </button>
@@ -503,7 +503,7 @@ export const Pipeline: React.FC<PipelineProps> = ({
               />
               <button
                 type="submit"
-                className="w-full py-2 bg-deepEmerald text-white font-bold rounded-lg hover:bg-emerald-800 transition-colors text-sm shadow"
+                className="w-full py-2 bg-deepEmerald text-white font-bold rounded-lg hover:bg-violet-800 transition-colors text-sm shadow"
               >
                 Verify Captcha
               </button>
@@ -672,7 +672,7 @@ export const Pipeline: React.FC<PipelineProps> = ({
 
                       <button
                         onClick={startMockCall}
-                        className="w-full py-2 bg-deepEmerald text-white font-bold text-xs rounded-lg hover:bg-emerald-800 transition-colors shadow-sm flex items-center justify-center space-x-1"
+                        className="w-full py-2 bg-deepEmerald text-white font-bold text-xs rounded-lg hover:bg-violet-800 transition-colors shadow-sm flex items-center justify-center space-x-1"
                       >
                         <PhoneCall className="w-3.5 h-3.5" />
                         <span>Simulate Call Dialer</span>

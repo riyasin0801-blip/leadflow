@@ -123,7 +123,7 @@ export const SimulatorPanel: React.FC<SimulatorPanelProps> = ({
       {/* Header */}
       <div className="flex items-center justify-between border-b border-platinumSilver/10 pb-3">
         <div className="flex items-center space-x-2 text-deepEmerald">
-          <Sliders className="w-5 h-5 text-emerald-400" />
+          <Sliders className="w-5 h-5 text-violet-400" />
           <h3 className="text-base font-serif font-bold text-softLinen tracking-wide">
             LeadFlow Sandbox Controls
           </h3>
@@ -162,7 +162,7 @@ export const SimulatorPanel: React.FC<SimulatorPanelProps> = ({
       <div className="space-y-2 bg-midnightOnyx/50 p-3.5 rounded-xl border border-platinumSilver/5">
         <div className="flex items-center justify-between text-xs mb-2">
           <span className="font-semibold text-steelGray uppercase tracking-wider">Time Offset:</span>
-          <span className="font-mono text-emerald-400 font-bold bg-emerald-950/40 px-2 py-0.5 rounded border border-emerald-500/10">
+          <span className="font-mono text-violet-400 font-bold bg-emerald-950/40 px-2 py-0.5 rounded border border-violet-500/10">
             +{timeOffset} Days Skip
           </span>
         </div>
@@ -223,7 +223,7 @@ export const SimulatorPanel: React.FC<SimulatorPanelProps> = ({
               }}
               className={`py-2 text-xs font-semibold rounded-lg capitalize border transition-all ${
                 industryMask === v 
-                  ? 'bg-deepEmerald border-emerald-500 text-white shadow-sm' 
+                  ? 'bg-deepEmerald border-violet-500 text-white shadow-sm' 
                   : 'bg-midnightOnyx border-platinumSilver/5 text-steelGray hover:text-softLinen'
               }`}
             >
@@ -268,7 +268,7 @@ export const SimulatorPanel: React.FC<SimulatorPanelProps> = ({
 
         <button
           onClick={handleInjectWebhook}
-          className="w-full py-2 bg-deepEmerald text-white font-bold text-xs rounded-lg hover:bg-emerald-800 transition-colors shadow-md flex items-center justify-center space-x-1"
+          className="w-full py-2 bg-deepEmerald text-white font-bold text-xs rounded-lg hover:bg-violet-800 transition-colors shadow-md flex items-center justify-center space-x-1"
         >
           <Play className="w-3.5 h-3.5" />
           <span>Fire Ingest Webhook</span>
@@ -316,7 +316,7 @@ export const SimulatorPanel: React.FC<SimulatorPanelProps> = ({
 
         {punchMessage && (
           <p className={`text-[11px] font-bold text-center mt-1 p-1 rounded font-mono ${
-            punchMessage.includes('failed') ? 'bg-red-950/40 text-red-400 border border-red-500/10' : 'bg-emerald-950/40 text-emerald-400 border border-emerald-500/10'
+            punchMessage.includes('failed') ? 'bg-red-950/40 text-red-400 border border-red-500/10' : 'bg-emerald-950/40 text-violet-400 border border-violet-500/10'
           }`}>
             {punchMessage}
           </p>

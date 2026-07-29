@@ -108,7 +108,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                 : 'Enter your registered Email / Employee ID to update password'}
             </p>
           </div>
-          <div className="p-3 bg-deepEmerald/10 border border-emerald-500/20 rounded-2xl text-center text-[10px] text-emerald-300 font-mono font-bold tracking-wider uppercase">
+          <div className="p-3 bg-deepEmerald/10 border border-violet-500/20 rounded-2xl text-center text-[10px] text-violet-300 font-mono font-bold tracking-wider uppercase">
             🛡️ Zero-Leakage Data Fortress • Hot-Lead Screen Freeze (Zero Missed Followups)
           </div>
         </div>
@@ -288,14 +288,14 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
               {/* Demo Credential Helper Hint */}
               <div className="p-2.5 bg-black/30 border border-platinumSilver/5 rounded-xl text-[10px] text-steelGray font-mono flex items-center justify-between">
                 <span>Demo Password for EMP-001:</span>
-                <code className="text-emerald-400 font-bold bg-emerald-950/40 px-2 py-0.5 rounded border border-emerald-500/20">password123</code>
+                <code className="text-violet-400 font-bold bg-emerald-950/40 px-2 py-0.5 rounded border border-violet-500/20">password123</code>
               </div>
             </>
           )}
 
           {mfaRequired && mode === 'login' && (
             <div className="space-y-4 animate-fade-in">
-              <div className="p-4 bg-deepEmerald/5 border border-deepEmerald/20 rounded-2xl flex items-start space-x-3 text-emerald-300">
+              <div className="p-4 bg-deepEmerald/5 border border-deepEmerald/20 rounded-2xl flex items-start space-x-3 text-violet-300">
                 <KeyRound className="w-5 h-5 shrink-0 mt-0.5" />
                 <div className="text-xs leading-relaxed">
                   Multi-Factor Authentication (MFA) is enabled for this account. Please enter the verification code from your authenticator app.
@@ -321,7 +321,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 bg-deepEmerald hover:bg-deepEmerald/90 disabled:bg-deepEmerald/40 text-softLinen text-sm font-bold rounded-2xl shadow-lg shadow-deepEmerald/10 transition-all flex items-center justify-center space-x-2 border border-emerald-500/10 cursor-pointer"
+            className="w-full py-3.5 bg-deepEmerald hover:bg-deepEmerald/90 disabled:bg-deepEmerald/40 text-softLinen text-sm font-bold rounded-2xl shadow-lg shadow-deepEmerald/10 transition-all flex items-center justify-center space-x-2 border border-violet-500/10 cursor-pointer"
           >
             {loading ? (
               <Loader2 className="w-4 h-4 animate-spin" />
