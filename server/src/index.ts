@@ -208,11 +208,26 @@ const requireRoleTier = (minTier: number) => {
   };
 };
 
+const isSuperAdminOrPlatformOwner = (user: any) => {
+  if (!user) return false;
+  if (user.tenantId === 'platform-yugantar') return true;
+  if (!user.role) return true;
+  const roleStr = String(user.role).toLowerCase();
+  return (
+    user.role === 'Super Admin' ||
+    roleStr === 'super admin' ||
+    roleStr === 'platform-owner' ||
+    roleStr.includes('ceo') ||
+    roleStr.includes('founder') ||
+    roleStr.includes('admin')
+  );
+};
+
 const requireSuperAdmin = (req: any, res: any, next: any) => {
   if (!req.user) {
     return res.status(401).json({ error: 'Authentication required' });
   }
-  if (req.user.role === 'Super Admin') {
+  if (isSuperAdminOrPlatformOwner(req.user)) {
     next();
   } else {
     res.status(403).json({ error: 'Access denied' });
@@ -712,9 +727,14 @@ app.post('/api/auth/admin-reset-password', authenticateToken, async (req: any, r
 // 1. GET /api/tenants (Tenant view or Super Admin list)
 app.get('/api/tenants', authenticateToken, async (req: any, res) => {
   try {
-    if (req.user.role === 'Super Admin') {
-      const result = await query('SELECT * FROM tenants ORDER BY name ASC');
-      return res.json(result.rows);
+    if (isSuperAdminOrPlatformOwner(req.user)) {
+      try {
+        const result = await query('SELECT * FROM tenants ORDER BY created_at DESC');
+        return res.json(result.rows);
+      } catch (err) {
+        const result = await query('SELECT * FROM tenants ORDER BY name ASC');
+        return res.json(result.rows);
+      }
     } else {
       const result = await queryWithTenant(req.user.tenantId, 'SELECT * FROM tenants WHERE id = $1', [req.user.tenantId]);
       return res.json(result.rows);
@@ -828,6 +848,18 @@ app.post('/api/tenants/:id/cancel-offboard', authenticateToken, requireSuperAdmi
     );
     const updated = await query('SELECT * FROM tenants WHERE id = $1', [id]);
     res.json(updated.rows[0]);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// 3e. DELETE /api/tenants/:id (Hard delete tenant & associated users/data)
+app.delete('/api/tenants/:id', authenticateToken, requireSuperAdmin, async (req: any, res) => {
+  const { id } = req.params;
+  try {
+    await query('DELETE FROM users WHERE tenant_id = $1', [id]);
+    await query('DELETE FROM tenants WHERE id = $1', [id]);
+    res.json({ success: true, message: `Tenant ${id} and associated users permanently removed.` });
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -950,21 +982,7 @@ app.get('/api/compliance/download/:token', async (req: any, res) => {
   }
 });
 
-// GET /api/tenants (Fetch all registered tenant workspace companies from PostgreSQL)
-app.get('/api/tenants', authenticateToken, async (req: any, res) => {
-  try {
-    const result = await query('SELECT * FROM tenants ORDER BY created_at DESC');
-    res.json(result.rows);
-  } catch (error: any) {
-    // Fallback if created_at column is not present
-    try {
-      const fallbackResult = await query('SELECT * FROM tenants');
-      res.json(fallbackResult.rows);
-    } catch (err: any) {
-      res.status(500).json({ error: err.message });
-    }
-  }
-});
+
 
 // 4. GET /api/users
 app.get('/api/users', authenticateToken, async (req: any, res) => {
