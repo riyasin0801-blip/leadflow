@@ -76,27 +76,27 @@ export const Sidebar: React.FC<SidebarProps> = ({
   );
 
   return (
-    <div className="w-64 bg-midnightOnyx text-white flex flex-col h-screen select-none border-r border-deepCharcoal transition-all duration-300">
+    <div className="w-64 bg-white text-gray-800 flex flex-col h-screen select-none border-r border-gray-200 transition-all duration-300">
       {/* Brand Logo Header */}
-      <div className="p-6 border-b border-deepCharcoal/80 flex items-center">
-        <LeadYardLogo variant="lockup" darkMode={true} size={32} />
+      <div className="p-6 border-b border-gray-100 flex items-center">
+        <LeadYardLogo variant="lockup" darkMode={false} size={32} />
       </div>
 
       {/* User Information Display */}
-      <div className="p-4 mx-4 my-3 bg-deepCharcoal/50 rounded-xl border border-platinumSilver/5 flex items-center space-x-3">
+      <div className="p-4 mx-4 my-3 bg-violet-50 rounded-xl border border-violet-100 flex items-center space-x-3">
         <img 
           src={currentUser.photo} 
           alt={currentUser.full_name} 
-          className="w-10 h-10 rounded-full object-cover ring-2 ring-deepEmerald/50"
+          className="w-10 h-10 rounded-full object-cover ring-2 ring-violet-300"
         />
         <div className="flex-1 min-w-0">
-          <p className="text-xs font-semibold text-softLinen truncate">{currentUser.full_name}</p>
+          <p className="text-xs font-semibold text-gray-900 truncate">{currentUser.full_name}</p>
           <div className="flex flex-col space-y-0.5">
-            <span className="text-[9px] text-blue-300 font-mono uppercase tracking-wider truncate">
+            <span className="text-[9px] text-violet-600 font-mono uppercase tracking-wider truncate font-semibold">
               {getRoleCustomName(currentUser.tenant_id, currentUser.role)}
             </span>
             {currentUser.is_ojt && (
-              <span className="text-[9px] bg-amber-500/20 text-amber-300 px-1 py-0.2 rounded font-mono uppercase w-fit">
+              <span className="text-[9px] bg-amber-100 text-amber-700 px-1 py-0.2 rounded font-mono uppercase w-fit font-bold border border-amber-200">
                 OJT
               </span>
             )}
@@ -113,13 +113,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               key={item.id}
               onClick={() => setActiveTab(item.id)}
-              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200 group ${
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 group cursor-pointer ${
                 isActive 
-                  ? 'bg-deepCharcoal text-softLinen shadow-inner border-l-4 border-deepEmerald' 
-                  : 'text-steelGray hover:text-softLinen hover:bg-deepCharcoal/30'
+                  ? 'bg-violet-100 text-violet-900 shadow-sm border border-violet-200' 
+                  : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'
               }`}
             >
-              <Icon className={`w-4 h-4 transition-transform duration-200 group-hover:scale-110 ${isActive ? 'text-deepEmerald' : 'text-steelGray'}`} />
+              <Icon className={`w-4 h-4 transition-transform duration-200 group-hover:scale-110 ${isActive ? 'text-violet-600' : 'text-gray-400'}`} />
               <span>{item.label}</span>
             </button>
           );
@@ -128,7 +128,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {onLogout && (
           <button
             onClick={onLogout}
-            className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium text-red-400 hover:text-red-300 hover:bg-red-950/20 transition-all duration-200 group mt-4 border border-red-500/10 cursor-pointer"
+            className="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium text-gray-400 hover:text-red-600 hover:bg-red-50 transition-all duration-200 group mt-4 cursor-pointer"
           >
             <LogOut className="w-4 h-4 transition-transform duration-200 group-hover:scale-110" />
             <span>Logout Session</span>
@@ -137,19 +137,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </nav>
 
       {/* Security Level Indicator / Vault Badge */}
-      <div className="p-4 border-t border-deepCharcoal flex flex-col space-y-2">
-        <div className="flex items-center justify-between text-[11px] text-steelGray">
+      <div className="p-4 border-t border-gray-100 flex flex-col space-y-2">
+        <div className="flex items-center justify-between text-[11px] text-gray-500">
           <span className="flex items-center space-x-1">
-            <FolderLock className="w-3.5 h-3.5 text-violet-400" />
+            <FolderLock className="w-3.5 h-3.5 text-violet-500" />
             <span>Vault Badge:</span>
           </span>
-          <span className="font-mono font-bold text-violet-300 bg-violet-950/40 border border-violet-500/20 px-2 py-0.5 rounded text-[10px]">
+          <span className="font-mono font-bold text-violet-700 bg-violet-50 border border-violet-200 px-2 py-0.5 rounded text-[10px]">
             {currentUser.employee_id}
           </span>
         </div>
-        <div className="flex items-center space-x-2 bg-black/40 p-2 rounded-xl border border-violet-500/10">
-          <Activity className="w-3.5 h-3.5 text-violet-400 animate-pulse shrink-0" />
-          <span className="text-[10px] text-steelGray font-mono truncate font-semibold">
+        <div className="flex items-center space-x-2 bg-gray-50 p-2 rounded-xl border border-gray-200">
+          <Activity className="w-3.5 h-3.5 text-violet-500 animate-pulse shrink-0" />
+          <span className="text-[10px] text-gray-500 font-mono truncate font-semibold">
             {currentUser.tenant_id === 'platform-yugantar' ? 'RLS: Platform Owner' : `RLS: ${tenant?.name || 'Isolated Workspace'}`}
           </span>
         </div>
