@@ -496,7 +496,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 )}
                 <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
                   selectedUser.status === 'active' 
-                    ? 'bg-emerald-50 text-deepEmerald border border-emerald-200' 
+                    ? 'bg-green-50 text-deepEmerald border border-green-200' 
                     : selectedUser.status === 'resigned' 
                     ? 'bg-red-50 text-red-700 border border-red-200' 
                     : 'bg-amber-50 text-amber-700 border border-amber-200'
@@ -508,7 +508,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
 
             {profileEditMsg && (
               <div className={`p-3 rounded-xl text-xs font-bold font-mono leading-relaxed ${
-                profileEditMsg.type === 'success' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-red-50 text-red-800 border border-red-200'
+                profileEditMsg.type === 'success' ? 'bg-green-50 text-green-800 border border-green-200' : 'bg-red-50 text-red-800 border border-red-200'
               }`}>
                 {profileEditMsg.text}
               </div>
@@ -772,7 +772,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
 
                     {adminResetMsg && (
                       <div className={`p-2.5 rounded text-xs font-bold leading-normal font-mono ${
-                        adminResetMsg.type === 'success' ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-red-100 text-red-800 border border-red-300'
+                        adminResetMsg.type === 'success' ? 'bg-green-100 text-green-800 border border-green-300' : 'bg-red-100 text-red-800 border border-red-300'
                       }`}>
                         {adminResetMsg.text}
                       </div>
@@ -865,7 +865,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                     </div>
 
                     {wizardSuccessMsg && (
-                      <div className="p-2 bg-emerald-950 text-emerald-400 font-bold border border-emerald-800 text-[10px] rounded leading-normal font-mono mt-2">
+                      <div className="p-2 bg-violet-950 text-violet-400 font-bold border border-violet-800 text-[10px] rounded leading-normal font-mono mt-2">
                         {wizardSuccessMsg}
                       </div>
                     )}
@@ -1099,7 +1099,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 </div>
                 <div className="bg-softLinen p-3 rounded-xl border border-platinumSilver/40">
                   <span className="text-[9px] text-steelGray block font-semibold uppercase tracking-wider font-bold">Billing Status</span>
-                  <span className="font-bold text-emerald-600 mt-1 block text-sm uppercase">
+                  <span className="font-bold text-violet-600 mt-1 block text-sm uppercase">
                     {currentTenant.billingStatus}
                   </span>
                 </div>

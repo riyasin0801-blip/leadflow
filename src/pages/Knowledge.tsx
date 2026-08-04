@@ -366,7 +366,7 @@ export const Knowledge: React.FC<KnowledgeProps> = ({
             </div>
 
             {uploadSuccessMsg && (
-              <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center space-x-2 text-deepEmerald text-xs font-semibold">
+              <div className="p-3 bg-violet-50 border border-violet-200 rounded-xl flex items-center space-x-2 text-deepEmerald text-xs font-semibold">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>{uploadSuccessMsg}</span>
               </div>

@@ -128,7 +128,7 @@ export const LeadCard: React.FC<LeadCardProps> = ({
         )}
 
         {formattedRevenue && (
-          <div className="flex items-center justify-between bg-emerald-50 border border-emerald-100 text-deepEmerald font-bold px-2 py-0.5 rounded-md">
+          <div className="flex items-center justify-between bg-violet-50 border border-violet-100 text-deepEmerald font-bold px-2 py-0.5 rounded-md">
             <span>Closed Revenue:</span>
             <span>{formattedRevenue}</span>
           </div>

@@ -569,13 +569,13 @@ function App() {
           <div className="bg-white rounded-2xl border border-violet-300 shadow-2xl max-w-md w-full p-6 text-center space-y-4 animate-fade-in">
             {verificationStatus.loading ? (
               <div className="space-y-3 py-6">
-                <div className="w-12 h-12 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
+                <div className="w-12 h-12 border-4 border-violet-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
                 <h3 className="text-base font-serif font-bold text-midnightOnyx">Verifying Email Address...</h3>
                 <p className="text-xs text-steelGray">Activating your company CRM workspace...</p>
               </div>
             ) : verificationStatus.success ? (
               <div className="space-y-4 py-4">
-                <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto shadow-inner">
+                <div className="w-16 h-16 bg-violet-100 text-violet-600 rounded-full flex items-center justify-center mx-auto shadow-inner">
                   <ShieldCheck className="w-8 h-8" />
                 </div>
                 <h3 className="text-lg font-serif font-bold text-midnightOnyx">Email Verified Successfully!</h3>

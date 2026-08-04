@@ -14,8 +14,8 @@ export const LeadYardLogo: React.FC<LogoProps> = ({
   size = 32
 }) => {
   const gradientId = darkMode ? 'ly-gradient-dark' : 'ly-gradient-light';
-  const startColor = darkMode ? '#FFFFFF' : '#3D1E6D';
-  const endColor = darkMode ? '#C9B6F5' : '#906BE3';
+  const startColor = darkMode ? '#FFFFFF' : '#5B21B6';
+  const endColor = darkMode ? '#C4B5FD' : '#7C3AED';
 
   // SVG Monogram Path for "L" and "Y" standing side-by-side
   const monogramMark = (
@@ -51,7 +51,7 @@ export const LeadYardLogo: React.FC<LogoProps> = ({
   if (variant === 'square') {
     return (
       <svg width={size} height={size} viewBox="0 0 36 36" fill="none" className={className}>
-        <rect width="36" height="36" rx="8" fill={darkMode ? '#3D1E6D' : '#F7F5FA'} />
+        <rect width="36" height="36" rx="8" fill={darkMode ? '#5B21B6' : '#F5F3FF'} />
         <g transform="translate(1, 4)">
           {monogramMark}
         </g>
@@ -74,10 +74,10 @@ export const LeadYardLogo: React.FC<LogoProps> = ({
         {monogramMark}
       </svg>
       <div className="flex flex-col">
-        <span className={`font-serif font-bold text-xl leading-none tracking-tight ${darkMode ? 'text-white' : 'text-[#1F1533]'}`}>
+        <span className={`font-serif font-bold text-xl leading-none tracking-tight ${darkMode ? 'text-white' : 'text-[#1E1B4B]'}`}>
           LeadYard
         </span>
-        <span className="text-[9px] font-mono font-semibold uppercase tracking-widest text-[#906BE3] mt-0.5">
+        <span className="text-[9px] font-mono font-semibold uppercase tracking-widest text-[#7C3AED] mt-0.5">
           by Ramansh Ventures
         </span>
       </div>

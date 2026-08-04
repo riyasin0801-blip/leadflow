@@ -162,7 +162,7 @@ export const SimulatorPanel: React.FC<SimulatorPanelProps> = ({
       <div className="space-y-2 bg-midnightOnyx/50 p-3.5 rounded-xl border border-platinumSilver/5">
         <div className="flex items-center justify-between text-xs mb-2">
           <span className="font-semibold text-steelGray uppercase tracking-wider">Time Offset:</span>
-          <span className="font-mono text-violet-400 font-bold bg-emerald-950/40 px-2 py-0.5 rounded border border-violet-500/10">
+          <span className="font-mono text-violet-400 font-bold bg-violet-950/40 px-2 py-0.5 rounded border border-violet-500/10">
             +{timeOffset} Days Skip
           </span>
         </div>
@@ -316,7 +316,7 @@ export const SimulatorPanel: React.FC<SimulatorPanelProps> = ({
 
         {punchMessage && (
           <p className={`text-[11px] font-bold text-center mt-1 p-1 rounded font-mono ${
-            punchMessage.includes('failed') ? 'bg-red-950/40 text-red-400 border border-red-500/10' : 'bg-emerald-950/40 text-violet-400 border border-violet-500/10'
+            punchMessage.includes('failed') ? 'bg-red-950/40 text-red-400 border border-red-500/10' : 'bg-violet-950/40 text-violet-400 border border-violet-500/10'
           }`}>
             {punchMessage}
           </p>

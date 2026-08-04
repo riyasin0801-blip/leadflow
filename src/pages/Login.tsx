@@ -139,7 +139,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
           <button
             type="button"
             onClick={() => { setMode('login'); setError(null); setSuccessMsg(null); }}
-            className="flex items-center space-x-1.5 text-xs text-emerald-400 hover:text-emerald-300 font-semibold transition-colors cursor-pointer"
+            className="flex items-center space-x-1.5 text-xs text-violet-400 hover:text-violet-300 font-semibold transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Sign In</span>
@@ -147,7 +147,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
         )}
 
         {successMsg && (
-          <div className="p-4 bg-emerald-950/40 border border-emerald-500/30 rounded-2xl flex items-start space-x-3 text-emerald-300">
+          <div className="p-4 bg-violet-950/40 border border-violet-500/30 rounded-2xl flex items-start space-x-3 text-violet-300">
             <CheckCircle className="w-5 h-5 shrink-0 mt-0.5" />
             <div className="text-xs font-semibold leading-relaxed">{successMsg}</div>
           </div>
@@ -270,7 +270,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                   <button
                     type="button"
                     onClick={() => { setMode('forgot'); setError(null); setSuccessMsg(null); }}
-                    className="text-[10px] font-mono text-emerald-400 hover:text-emerald-300 font-semibold cursor-pointer underline underline-offset-2"
+                    className="text-[10px] font-mono text-violet-400 hover:text-violet-300 font-semibold cursor-pointer underline underline-offset-2"
                   >
                     Forgot Password?
                   </button>
@@ -288,7 +288,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
               {/* Demo Credential Helper Hint */}
               <div className="p-2.5 bg-black/30 border border-platinumSilver/5 rounded-xl text-[10px] text-steelGray font-mono flex items-center justify-between">
                 <span>Demo Password for EMP-001:</span>
-                <code className="text-violet-400 font-bold bg-emerald-950/40 px-2 py-0.5 rounded border border-violet-500/20">password123</code>
+                <code className="text-violet-400 font-bold bg-violet-950/40 px-2 py-0.5 rounded border border-violet-500/20">password123</code>
               </div>
             </>
           )}

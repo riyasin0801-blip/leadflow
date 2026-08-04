@@ -325,7 +325,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     </div>
                   </div>
                   <span className={`text-[10px] px-2 py-0.5 border rounded uppercase font-semibold ${
-                    u.status === 'active' ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-amber-50 border-amber-200 text-amber-700'
+                    u.status === 'active' ? 'bg-green-50 border-green-200 text-green-700' : 'bg-amber-50 border-amber-200 text-amber-700'
                   }`}>
                     {u.status}
                   </span>

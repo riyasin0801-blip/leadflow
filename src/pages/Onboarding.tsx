@@ -103,7 +103,7 @@ export const Onboarding: React.FC<OnboardingProps> = ({
         {/* Success Splash Screen */}
         {showSuccess ? (
           <div className="text-center py-8 space-y-4 animate-fade-in">
-            <div className="w-16 h-16 bg-emerald-100 border border-emerald-300 rounded-full flex items-center justify-center mx-auto text-deepEmerald">
+            <div className="w-16 h-16 bg-violet-100 border border-violet-300 rounded-full flex items-center justify-center mx-auto text-deepEmerald">
               <CheckCircle2 className="w-10 h-10 animate-bounce" />
             </div>
             <h2 className="text-2xl font-serif font-bold text-midnightOnyx">Workspace Created!</h2>

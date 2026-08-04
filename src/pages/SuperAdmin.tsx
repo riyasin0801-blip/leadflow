@@ -186,7 +186,7 @@ export const SuperAdmin: React.FC = () => {
           <button
             type="button"
             onClick={() => setShowOnboardModal(true)}
-            className="px-4 py-2.5 bg-deepEmerald hover:bg-emerald-900 text-white rounded-xl text-xs font-bold transition-all shadow flex items-center space-x-1.5 cursor-pointer"
+            className="px-4 py-2.5 bg-deepEmerald hover:bg-purple-900 text-white rounded-xl text-xs font-bold transition-all shadow flex items-center space-x-1.5 cursor-pointer"
           >
             <Plus className="w-4 h-4 text-violet-300" />
             <span>🏢 Onboard New Company</span>
@@ -206,7 +206,7 @@ export const SuperAdmin: React.FC = () => {
         </div>
         <div className="bg-white border border-platinumSilver p-5 rounded-2xl shadow-sm space-y-2">
           <span className="text-[10px] uppercase font-bold text-steelGray tracking-wider">Active Instances</span>
-          <p className="text-3xl font-serif font-bold text-emerald-600">{activeTenants}</p>
+          <p className="text-3xl font-serif font-bold text-violet-600">{activeTenants}</p>
         </div>
         <div className="bg-white border border-platinumSilver p-5 rounded-2xl shadow-sm space-y-2">
           <span className="text-[10px] uppercase font-bold text-steelGray tracking-wider">Suspended Instances</span>
@@ -263,7 +263,7 @@ export const SuperAdmin: React.FC = () => {
 
                     <span className={`text-[10px] px-2 py-0.5 rounded font-semibold border ${
                       t.status === 'active' 
-                        ? 'bg-emerald-50 border-emerald-200 text-emerald-700' 
+                        ? 'bg-green-50 border-green-200 text-green-700' 
                         : 'bg-red-50 border-red-200 text-red-700'
                     }`}>
                       {t.status.toUpperCase()}
@@ -286,7 +286,7 @@ export const SuperAdmin: React.FC = () => {
               <div className="space-y-1.5 bg-slate-50 border border-platinumSilver p-3 rounded-xl">
                 <div className="flex items-center justify-between">
                   <span className="text-[9px] font-mono text-steelGray">TENANT ID: {selectedTenant.id}</span>
-                  <span className="text-[9px] bg-emerald-50 text-emerald-700 font-bold px-1.5 py-0.5 rounded border border-emerald-200">ACTIVE WORKSPACE</span>
+                  <span className="text-[9px] bg-green-50 text-green-700 font-bold px-1.5 py-0.5 rounded border border-green-200">ACTIVE WORKSPACE</span>
                 </div>
                 <p className="text-sm font-serif font-bold text-midnightOnyx">{selectedTenant.name}</p>
                 <p className="text-xs text-steelGray font-semibold">Admin Login: <span className="font-mono text-midnightOnyx font-bold">{selectedTenant.admin_email}</span></p>
@@ -333,7 +333,7 @@ export const SuperAdmin: React.FC = () => {
                       className={`py-2 px-3 text-xs font-semibold rounded-lg border transition-all ${
                         selectedTenant.status === 'active'
                           ? 'bg-amber-50 border-amber-200 text-amber-700 hover:bg-amber-100'
-                          : 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'
+                          : 'bg-green-50 border-green-200 text-green-700 hover:bg-green-100'
                       }`}
                     >
                       {selectedTenant.status === 'active' ? 'Suspend Instance' : 'Activate Instance'}
@@ -443,7 +443,7 @@ export const SuperAdmin: React.FC = () => {
 
             {onboardMsg && (
               <div className={`p-3 rounded-xl text-xs font-mono font-bold ${
-                onboardMsg.type === 'success' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-red-50 text-red-800 border border-red-200'
+                onboardMsg.type === 'success' ? 'bg-green-50 text-green-800 border border-green-200' : 'bg-red-50 text-red-800 border border-red-200'
               }`}>
                 {onboardMsg.text}
               </div>
@@ -590,10 +590,10 @@ export const SuperAdmin: React.FC = () => {
               </button>
             </div>
 
-            <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-2 text-xs">
-              <div className="flex justify-between items-center text-[10px] font-bold text-emerald-800 uppercase tracking-wider">
+            <div className="bg-green-50 border border-green-200 rounded-xl p-4 space-y-2 text-xs">
+              <div className="flex justify-between items-center text-[10px] font-bold text-green-800 uppercase tracking-wider">
                 <span>Status: Dispatched via LeadYard Gateway</span>
-                <span className="bg-emerald-200 text-emerald-900 px-1.5 py-0.5 rounded font-mono">DELIVERED</span>
+                <span className="bg-green-200 text-green-900 px-1.5 py-0.5 rounded font-mono">DELIVERED</span>
               </div>
               <p className="text-slate-700 font-medium leading-relaxed">
                 The onboarding email and login credentials for <strong>{createdCompanyPackage.org_name}</strong> have been generated for <strong>{createdCompanyPackage.full_name}</strong> (<span className="font-mono text-violet-900 font-bold">{createdCompanyPackage.email}</span>).
