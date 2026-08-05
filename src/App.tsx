@@ -75,12 +75,18 @@ function App() {
   useEffect(() => {
     const restoreSession = async () => {
       const savedUser = localStorage.getItem('currentUser');
+      const savedToken = localStorage.getItem('accessToken');
       if (savedUser) {
-        const refreshed = await silentRefresh();
-        if (!refreshed) {
-          // Refresh cookie expired — clear stale profile and force re-login
-          localStorage.removeItem('currentUser');
-          setCurrentUser(null);
+        if (savedToken) {
+          setAccessToken(savedToken);
+          silentRefresh().catch(() => {});
+        } else {
+          const refreshed = await silentRefresh();
+          if (!refreshed) {
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('accessToken');
+            setCurrentUser(null);
+          }
         }
       }
       setSessionReady(true);
@@ -252,12 +258,10 @@ function App() {
   };
 
   const handleLogout = () => {
-    // Clear in-memory access token
     setAccessToken(null);
-    // Clear profile metadata from localStorage
     localStorage.removeItem('currentUser');
+    localStorage.removeItem('accessToken');
     setCurrentUser(null);
-    // Clear HTTP-only refresh cookie via server endpoint
     fetch(`${API_BASE_URL}/api/auth/logout`, { method: 'POST', credentials: 'include' }).catch(() => {});
   };
 

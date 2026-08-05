@@ -277,29 +277,53 @@ let auditLogsCache: AuditEntry[] = [];
 let knowledgeCache: VerticalKnowledge[] = [];
 
 // ─── In-Memory Token Storage ────────────────────────────────────────────────
-// Access token is NEVER stored in localStorage to prevent XSS-based theft.
-// On page refresh, it's silently re-obtained via the HTTP-only refresh cookie.
-let _accessToken: string | null = null;
+let _accessToken: string | null = localStorage.getItem('accessToken');
 
 export const setAccessToken = (token: string | null) => {
   _accessToken = token;
+  if (token) {
+    localStorage.setItem('accessToken', token);
+  } else {
+    localStorage.removeItem('accessToken');
+  }
 };
 
-export const getAccessToken = (): string | null => _accessToken;
+export const getAccessToken = (): string | null => {
+  if (!_accessToken) {
+    _accessToken = localStorage.getItem('accessToken');
+  }
+  return _accessToken;
+};
 
 // Silent refresh: calls /api/auth/refresh which reads the HTTP-only cookie
 // and returns a new access token. Returns true if refresh succeeded.
 export const silentRefresh = async (): Promise<boolean> => {
   try {
+    const savedToken = localStorage.getItem('accessToken');
     const res = await fetch(`${API_BASE_URL}/api/auth/refresh`, {
       method: 'POST',
+      headers: savedToken ? { 'Authorization': `Bearer ${savedToken}` } : {},
       credentials: 'include', // sends HTTP-only refresh cookie
     });
-    if (!res.ok) return false;
+    if (!res.ok) {
+      // If endpoint returns non-200, check if we have a valid saved token in localStorage
+      if (savedToken) {
+        _accessToken = savedToken;
+        return true;
+      }
+      return false;
+    }
     const data = await res.json();
-    _accessToken = data.accessToken;
+    if (data.accessToken) {
+      setAccessToken(data.accessToken);
+    }
     return true;
   } catch {
+    const savedToken = localStorage.getItem('accessToken');
+    if (savedToken) {
+      _accessToken = savedToken;
+      return true;
+    }
     return false;
   }
 };

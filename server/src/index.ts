@@ -359,7 +359,7 @@ app.post('/api/auth/login', async (req, res) => {
     res.cookie('refreshToken', refreshToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
+      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
       maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
     });
 
@@ -433,7 +433,7 @@ app.post('/api/auth/register', async (req, res) => {
     res.cookie('refreshToken', refreshToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
+      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
       maxAge: 7 * 24 * 60 * 60 * 1000
     });
 
@@ -547,8 +547,8 @@ app.post('/api/auth/mfa/verify', authenticateToken, async (req: any, res) => {
 });
 
 // 4. POST /api/auth/refresh
-app.post('/api/auth/refresh', async (req, res) => {
-  const refreshToken = req.cookies?.refreshToken;
+app.post('/api/auth/refresh', async (req: any, res) => {
+  const refreshToken = req.cookies?.refreshToken || req.headers['x-refresh-token'] || req.body?.refreshToken;
   if (!refreshToken) return res.status(401).json({ error: 'Refresh token not found' });
 
   try {
