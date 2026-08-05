@@ -276,7 +276,7 @@ let callLogsCache: CallLog[] = [];
 let auditLogsCache: AuditEntry[] = [];
 let knowledgeCache: VerticalKnowledge[] = [];
 
-// ─── In-Memory Token Storage ────────────────────────────────────────────────
+// ─── Token Storage (localStorage for cross-origin persistence) ──────────────
 let _accessToken: string | null = localStorage.getItem('accessToken');
 
 export const setAccessToken = (token: string | null) => {
@@ -288,6 +288,14 @@ export const setAccessToken = (token: string | null) => {
   }
 };
 
+export const setRefreshToken = (token: string | null) => {
+  if (token) {
+    localStorage.setItem('refreshToken', token);
+  } else {
+    localStorage.removeItem('refreshToken');
+  }
+};
+
 export const getAccessToken = (): string | null => {
   if (!_accessToken) {
     _accessToken = localStorage.getItem('accessToken');
@@ -295,41 +303,45 @@ export const getAccessToken = (): string | null => {
   return _accessToken;
 };
 
-// Silent refresh: calls /api/auth/refresh which reads the HTTP-only cookie
-// and returns a new access token. Returns true if refresh succeeded.
+// Silent refresh: sends the stored refreshToken from localStorage to get new tokens.
+// This works across domains (Vercel frontend ↔ Railway backend) where cookies fail.
 export const silentRefresh = async (): Promise<boolean> => {
   try {
-    const savedToken = localStorage.getItem('accessToken');
+    const storedRefreshToken = localStorage.getItem('refreshToken');
+    if (!storedRefreshToken) {
+      // No refresh token stored — check if we at least have an access token
+      return !!localStorage.getItem('accessToken');
+    }
+
     const res = await fetch(`${API_BASE_URL}/api/auth/refresh`, {
       method: 'POST',
-      headers: savedToken ? { 'Authorization': `Bearer ${savedToken}` } : {},
-      credentials: 'include', // sends HTTP-only refresh cookie
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ refreshToken: storedRefreshToken }),
     });
+
     if (!res.ok) {
-      // If endpoint returns non-200, check if we have a valid saved token in localStorage
-      if (savedToken) {
-        _accessToken = savedToken;
-        return true;
-      }
-      return false;
+      // Refresh failed but we may still have a valid access token
+      return !!localStorage.getItem('accessToken');
     }
+
     const data = await res.json();
     if (data.accessToken) {
       setAccessToken(data.accessToken);
     }
+    if (data.refreshToken) {
+      setRefreshToken(data.refreshToken);
+    }
     return true;
   } catch {
-    const savedToken = localStorage.getItem('accessToken');
-    if (savedToken) {
-      _accessToken = savedToken;
-      return true;
-    }
-    return false;
+    // Network error — keep existing tokens if available
+    return !!localStorage.getItem('accessToken');
   }
 };
 
 const getAuthHeaders = (): Record<string, string> => {
-  return _accessToken ? { 'Authorization': `Bearer ${_accessToken}` } : {};
+  const token = getAccessToken();
+  return token ? { 'Authorization': `Bearer ${token}` } : {};
 };
 
 const authenticatedFetch = async (url: string, options: any = {}): Promise<Response> => {
@@ -337,7 +349,6 @@ const authenticatedFetch = async (url: string, options: any = {}): Promise<Respo
     ...getAuthHeaders(),
     ...(options.headers || {})
   };
-  // credentials: 'include' ensures refresh cookie is always sent
   let response = await fetch(url, { ...options, headers, credentials: 'include' });
 
   // If access token expired, attempt silent refresh and retry once

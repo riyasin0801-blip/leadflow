@@ -347,23 +347,24 @@ app.post('/api/auth/login', async (req, res) => {
     const accessToken = jwt.sign(
       { userId: user.id, tenantId: user.tenant_id, role: user.role },
       JWT_ACCESS_SECRET,
-      { expiresIn: '15m' }
+      { expiresIn: '7d' }
     );
     const refreshToken = jwt.sign(
       { userId: user.id, tenantId: user.tenant_id },
       JWT_REFRESH_SECRET,
-      { expiresIn: '7d' }
+      { expiresIn: '30d' }
     );
 
-    // Set HTTP-only Cookie
+    // Set HTTP-only Cookie (backup for same-origin)
     res.cookie('refreshToken', refreshToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
-      maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+      maxAge: 30 * 24 * 60 * 60 * 1000
     });
 
-    res.json({ accessToken, user: { id: user.id, tenant_id: user.tenant_id, full_name: user.full_name, role: user.role } });
+    // Return refreshToken in body for cross-origin localStorage persistence
+    res.json({ accessToken, refreshToken, user: { id: user.id, tenant_id: user.tenant_id, full_name: user.full_name, role: user.role } });
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -421,20 +422,20 @@ app.post('/api/auth/register', async (req, res) => {
     const accessToken = jwt.sign(
       { userId, tenantId, role: ceoRoleId },
       JWT_ACCESS_SECRET,
-      { expiresIn: '15m' }
+      { expiresIn: '7d' }
     );
     const refreshToken = jwt.sign(
       { userId, tenantId },
       JWT_REFRESH_SECRET,
-      { expiresIn: '7d' }
+      { expiresIn: '30d' }
     );
 
-    // Set HTTP-only Cookie
+    // Set HTTP-only Cookie (backup for same-origin)
     res.cookie('refreshToken', refreshToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
-      maxAge: 7 * 24 * 60 * 60 * 1000
+      maxAge: 30 * 24 * 60 * 60 * 1000
     });
 
     // Generate 7-day Email Verification Token & Verification Link
@@ -453,6 +454,7 @@ app.post('/api/auth/register', async (req, res) => {
 
     res.status(201).json({
       accessToken,
+      refreshToken,
       user: { id: userId, tenant_id: tenantId, full_name, role: ceoRoleId },
       welcomeEmail: {
         to: recipientEmail,
@@ -557,13 +559,18 @@ app.post('/api/auth/refresh', async (req: any, res) => {
     if (userRes.rows.length === 0) return res.status(401).json({ error: 'User session invalid' });
     const user = userRes.rows[0];
 
-    const accessToken = jwt.sign(
+    const newAccessToken = jwt.sign(
       { userId: user.id, tenantId: user.tenant_id, role: user.role },
       JWT_ACCESS_SECRET,
-      { expiresIn: '15m' }
+      { expiresIn: '7d' }
+    );
+    const newRefreshToken = jwt.sign(
+      { userId: user.id, tenantId: user.tenant_id },
+      JWT_REFRESH_SECRET,
+      { expiresIn: '30d' }
     );
 
-    res.json({ accessToken });
+    res.json({ accessToken: newAccessToken, refreshToken: newRefreshToken });
   } catch (error: any) {
     res.status(401).json({ error: 'Refresh token invalid' });
   }

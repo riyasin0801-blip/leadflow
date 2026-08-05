@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { API_BASE_URL } from './config';
-import { db, type UserProfile, type Lead, type Tenant, logAudit, refreshCache, isFollowupOverdue, calculateEngagementScore, setAccessToken, silentRefresh } from './db/base44BaaS';
+import { db, type UserProfile, type Lead, type Tenant, logAudit, refreshCache, isFollowupOverdue, calculateEngagementScore, setAccessToken, setRefreshToken, silentRefresh } from './db/base44BaaS';
 import { Sidebar } from './components/Sidebar';
 import { Watermark } from './components/Watermark';
 import { HotLeadInterrupt } from './components/HotLeadInterrupt';
@@ -259,8 +259,8 @@ function App() {
 
   const handleLogout = () => {
     setAccessToken(null);
+    setRefreshToken(null);
     localStorage.removeItem('currentUser');
-    localStorage.removeItem('accessToken');
     setCurrentUser(null);
     fetch(`${API_BASE_URL}/api/auth/logout`, { method: 'POST', credentials: 'include' }).catch(() => {});
   };

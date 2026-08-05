@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ShieldAlert, LogIn, KeyRound, Loader2, UserPlus, CheckCircle, ArrowLeft } from 'lucide-react';
 import { API_BASE_URL } from '../config';
+import { setRefreshToken } from '../db/base44BaaS';
 import { LeadYardLogo } from '../components/LeadYardLogo';
 
 interface LoginProps {
@@ -79,6 +80,10 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
         setMfaRequired(true);
         setLoading(false);
       } else {
+        // Store refresh token in localStorage for cross-domain session persistence
+        if (data.refreshToken) {
+          setRefreshToken(data.refreshToken);
+        }
         onLoginSuccess(data.accessToken, data.user);
       }
     } catch (err: any) {
